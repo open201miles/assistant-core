@@ -1,0 +1,246 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500">
+  <defs>
+    <!-- Background Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#030712"/>
+      <stop offset="35%" stop-color="#0B132B"/>
+      <stop offset="70%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+
+    <!-- Radial Glows -->
+    <radialGradient id="cyanGlow" cx="22%" cy="45%" r="45%">
+      <stop offset="0%" stop-color="#00F2FE" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#0284C7" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#030712" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="indigoGlow" cx="50%" cy="48%" r="45%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.25"/>
+      <stop offset="45%" stop-color="#4F46E5" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#030712" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="emeraldGlow" cx="78%" cy="45%" r="45%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.20"/>
+      <stop offset="50%" stop-color="#059669" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#030712" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Linear Gradients for Data Pipelines -->
+    <linearGradient id="streamLeftToCenter" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F2FE" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.85"/>
+    </linearGradient>
+
+    <linearGradient id="streamCenterToRight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#34D399" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.85"/>
+    </linearGradient>
+
+    <!-- Glassmorphism Card Gradients -->
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.9"/>
+    </linearGradient>
+
+    <linearGradient id="cardBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#818CF8" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.4"/>
+    </linearGradient>
+
+    <!-- Typography Gradients -->
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="40%" stop-color="#F1F5F9"/>
+      <stop offset="80%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F2FE"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+
+    <!-- Drop Shadow Filters -->
+    <filter id="glowDrop" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.65"/>
+    </filter>
+
+    <!-- Background Tech Grid Pattern -->
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="0.75" stroke-opacity="0.25"/>
+      <circle cx="40" cy="40" r="1" fill="#38BDF8" fill-opacity="0.2"/>
+    </pattern>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="1200" height="500" fill="url(#bgGrad)"/>
+  <rect width="1200" height="500" fill="url(#grid)"/>
+
+  <!-- Ambient Light Halos -->
+  <rect width="1200" height="500" fill="url(#cyanGlow)"/>
+  <rect width="1200" height="500" fill="url(#indigoGlow)"/>
+  <rect width="1200" height="500" fill="url(#emeraldGlow)"/>
+
+  <!-- Subtle Top Decorative Lines -->
+  <line x1="100" y1="18" x2="1100" y2="18" stroke="url(#accentGrad)" stroke-width="1" stroke-opacity="0.35"/>
+  <line x1="250" y1="22" x2="950" y2="22" stroke="#38BDF8" stroke-width="0.5" stroke-opacity="0.2"/>
+
+  <!-- ==================== HEADER SECTION ==================== -->
+
+  <!-- Top Pill Badge: Ecosystem Category -->
+  <g transform="translate(600, 48)">
+    <rect x="-195" y="-14" width="390" height="28" rx="14" fill="#0F172A" fill-opacity="0.85" stroke="url(#cardBorderGrad)" stroke-width="1.2"/>
+    <circle cx="-170" cy="0" r="4.5" fill="#10B981" filter="url(#glowDrop)"/>
+    <circle cx="-170" cy="0" r="2" fill="#FFFFFF"/>
+    <text x="-154" y="4.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#94A3B8" letter-spacing="1.5">OPEN201MILES  •  AUTONOMOUS AGENT DOMAIN CORE</text>
+  </g>
+
+  <!-- Main Repository Title -->
+  <text x="600" y="106" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="44" font-weight="900" fill="url(#titleGrad)" letter-spacing="-0.5">assistant-core</text>
+
+  <!-- Subtitle / Tagline -->
+  <text x="600" y="134" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#38BDF8" letter-spacing="2.8">SINGLE DATA CANON MESSAGE DOMAIN &amp; AUTONOMOUS ORDER WORKERS</text>
+
+  <!-- ==================== SCHEMATIC VISUAL CORE (Y: 155 - 355) ==================== -->
+
+  <!-- LEFT: Single Data Canon SQLite Domain -->
+  <g transform="translate(185, 245)" filter="url(#softShadow)">
+    <!-- Container Outline -->
+    <rect x="-115" y="-70" width="230" height="140" rx="12" fill="#0B132B" fill-opacity="0.8" stroke="#0284C7" stroke-width="1.5" stroke-dasharray="6,4"/>
+    
+    <!-- Environment Tag -->
+    <rect x="-105" y="-62" width="125" height="18" rx="4" fill="#0284C7" fill-opacity="0.25"/>
+    <text x="-42" y="-49" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#38BDF8">CANON // SQLITE-WAL</text>
+    
+    <!-- Database / Storage Icon -->
+    <circle cx="0" cy="-14" r="24" fill="#0369A1" fill-opacity="0.3" stroke="#00F2FE" stroke-width="2"/>
+    <path d="M-10 -20 C-10 -24 10 -24 10 -20 C10 -16 -10 -16 -10 -20 M-10 -20 V-8 C-10 -4 10 -4 10 -8 V-20 M-10 -14 C-10 -10 10 -10 10 -14" fill="none" stroke="#00F2FE" stroke-width="1.8" stroke-linecap="round"/>
+    
+    <text x="0" y="24" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">Message Domain</text>
+    <text x="0" y="39" text-anchor="middle" font-family="monospace" font-size="10" font-weight="600" fill="#7DD3FC">orders | unread | lineage</text>
+    
+    <!-- Metrics Badge -->
+    <rect x="-95" y="47" width="190" height="16" rx="4" fill="#082F49" fill-opacity="0.9" stroke="#0369A1" stroke-width="0.8"/>
+    <text x="0" y="59" text-anchor="middle" font-family="monospace" font-size="9" fill="#38BDF8">Zero Schema Intrusion &bull; Zero Egress</text>
+  </g>
+
+  <!-- RIGHT: Multi-Channel Notification Router -->
+  <g transform="translate(1015, 245)" filter="url(#softShadow)">
+    <!-- Container Outline -->
+    <rect x="-115" y="-70" width="230" height="140" rx="12" fill="#062820" fill-opacity="0.8" stroke="#059669" stroke-width="1.5" stroke-dasharray="6,4"/>
+    
+    <!-- Environment Tag -->
+    <rect x="-105" y="-62" width="130" height="18" rx="4" fill="#059669" fill-opacity="0.25"/>
+    <text x="-40" y="-49" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#34D399">NOTIFY // DISPATCH</text>
+    
+    <!-- Dispatch Bell / Radio Icon -->
+    <circle cx="0" cy="-14" r="24" fill="#065F46" fill-opacity="0.3" stroke="#34D399" stroke-width="2"/>
+    <path d="M-8 -10 C-8 -17 8 -17 8 -10 V-5 L11 -3 H-11 L-8 -5 Z M-3 -3 C-3 0 3 0 3 -3" fill="none" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <text x="0" y="24" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">Notification Engine</text>
+    <text x="0" y="39" text-anchor="middle" font-family="monospace" font-size="10" font-weight="600" fill="#A7F3D0">webhook | slack | discord | email</text>
+    
+    <!-- Metrics Badge -->
+    <rect x="-95" y="47" width="190" height="16" rx="4" fill="#022C22" fill-opacity="0.9" stroke="#059669" stroke-width="0.8"/>
+    <text x="0" y="59" text-anchor="middle" font-family="monospace" font-size="9" fill="#34D399">Fail-Closed &bull; Safe Secret Resolv</text>
+  </g>
+
+  <!-- DATA BUS PIPELINES -->
+  <!-- Pipeline: Storage to Worker Engine (Top Arc) -->
+  <path d="M 300 220 C 440 165, 760 165, 900 220" fill="none" stroke="url(#streamLeftToCenter)" stroke-width="2.5" stroke-dasharray="8,5" opacity="0.85"/>
+  <polygon points="905,223 895,214 898,226" fill="#34D399"/>
+  <rect x="515" y="166" width="170" height="18" rx="9" fill="#0C1B3A" stroke="#38BDF8" stroke-width="1"/>
+  <text x="600" y="179" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#38BDF8">ORDER POLL &amp; EXECUTION STREAM</text>
+
+  <!-- Pipeline: Feedback / Lineage to Storage (Bottom Arc) -->
+  <path d="M 900 270 C 760 325, 440 325, 300 270" fill="none" stroke="url(#streamCenterToRight)" stroke-width="2.5" stroke-dasharray="8,5" opacity="0.85"/>
+  <polygon points="295,267 305,276 302,264" fill="#38BDF8"/>
+  <rect x="515" y="306" width="170" height="18" rx="9" fill="#0A261C" stroke="#34D399" stroke-width="1"/>
+  <text x="600" y="319" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#34D399">REPLY LINKING &amp; PARENT_ID LINEAGE</text>
+
+  <!-- CENTER: Autonomous Order Worker Nexus -->
+  <g transform="translate(600, 245)" filter="url(#glowDrop)">
+    <!-- Outer Engine Ring -->
+    <circle cx="0" cy="0" r="54" fill="#0B132B" fill-opacity="0.94" stroke="url(#cardBorderGrad)" stroke-width="2"/>
+    <circle cx="0" cy="0" r="46" fill="none" stroke="#6366F1" stroke-width="1" stroke-dasharray="4,6" opacity="0.7"/>
+
+    <!-- Central Process Hub -->
+    <circle cx="0" cy="0" r="32" fill="#0F172A" stroke="url(#accentGrad)" stroke-width="2.5"/>
+    
+    <!-- State Machine / Gears Symbol -->
+    <path d="M-8 -8 L8 8 M-8 8 L8 -8 M0 -12 L0 12 M-12 0 L12 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    
+    <!-- Center Label -->
+    <rect x="-46" y="-38" width="92" height="14" rx="7" fill="#312E81" stroke="#818CF8" stroke-width="0.8"/>
+    <text x="0" y="-28" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#FFFFFF">ORDER WORKER</text>
+    
+    <!-- Status Badge -->
+    <rect x="-48" y="26" width="96" height="16" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="1"/>
+    <circle cx="-38" cy="34" r="3" fill="#10B981"/>
+    <text x="4" y="38" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="800" fill="#A7F3D0">RUNASINVOKER</text>
+  </g>
+
+  <!-- Telemetry Connectors -->
+  <line x1="300" y1="245" x2="540" y2="245" stroke="#0284C7" stroke-width="1.5" stroke-opacity="0.45"/>
+  <circle cx="420" cy="245" r="3" fill="#00F2FE"/>
+  <line x1="660" y1="245" x2="900" y2="245" stroke="#059669" stroke-width="1.5" stroke-opacity="0.45"/>
+  <circle cx="780" cy="245" r="3" fill="#34D399"/>
+
+  <!-- ==================== BOTTOM FEATURE CARDS (Y: 375 - 465) ==================== -->
+
+  <!-- CARD 1: Single Data Canon -->
+  <g transform="translate(50, 375)" filter="url(#softShadow)">
+    <rect width="255" height="88" rx="10" fill="url(#cardGrad)" stroke="url(#cardBorderGrad)" stroke-width="1.2"/>
+    <circle cx="28" cy="26" r="14" fill="#0284C7" fill-opacity="0.2"/>
+    <path d="M22 22 H34 V30 H22 Z M25 26 H31" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round"/>
+    <text x="50" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">SINGLE DATA CANON</text>
+    <text x="50" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="500" fill="#94A3B8">SQLite message domain with zero intrusion</text>
+    <text x="14" y="66" font-family="monospace" font-size="9.5" font-weight="600" fill="#38BDF8">&#187; Deterministic Event Lineage</text>
+  </g>
+
+  <!-- CARD 2: Autonomous Order Worker -->
+  <g transform="translate(335, 375)" filter="url(#softShadow)">
+    <rect width="255" height="88" rx="10" fill="url(#cardGrad)" stroke="url(#cardBorderGrad)" stroke-width="1.2"/>
+    <circle cx="28" cy="26" r="14" fill="#4F46E5" fill-opacity="0.2"/>
+    <path d="M22 26 L26 30 L34 22" fill="none" stroke="#818CF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="50" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">ORDER WORKER LOOP</text>
+    <text x="50" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="500" fill="#94A3B8">Resilient polling &amp; state lifecycle</text>
+    <text x="14" y="66" font-family="monospace" font-size="9.5" font-weight="600" fill="#818CF8">&#187; Non-Crashing Fault Isolation</text>
+  </g>
+
+  <!-- CARD 3: Multi-Channel Dispatch -->
+  <g transform="translate(620, 375)" filter="url(#softShadow)">
+    <rect width="255" height="88" rx="10" fill="url(#cardGrad)" stroke="url(#cardBorderGrad)" stroke-width="1.2"/>
+    <circle cx="28" cy="26" r="14" fill="#059669" fill-opacity="0.2"/>
+    <path d="M22 26 H34 M28 20 V32" fill="none" stroke="#34D399" stroke-width="1.6" stroke-linecap="round"/>
+    <text x="50" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">MULTI-CHANNEL DISPATCH</text>
+    <text x="50" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="500" fill="#94A3B8">Slack, Discord, Webhook &amp; Telegram</text>
+    <text x="14" y="66" font-family="monospace" font-size="9.5" font-weight="600" fill="#34D399">&#187; Fail-Closed Secret Resolution</text>
+  </g>
+
+  <!-- CARD 4: RunAsInvoker Governance -->
+  <g transform="translate(905, 375)" filter="url(#softShadow)">
+    <rect width="255" height="88" rx="10" fill="url(#cardGrad)" stroke="url(#cardBorderGrad)" stroke-width="1.2"/>
+    <circle cx="28" cy="26" r="14" fill="#D97706" fill-opacity="0.2"/>
+    <path d="M28 18 L35 22 V27 C35 31 28 34 28 34 C28 34 21 31 21 27 V22 Z" fill="none" stroke="#F59E0B" stroke-width="1.6" stroke-linejoin="round"/>
+    <text x="50" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">RUNASINVOKER &amp; SLA</text>
+    <text x="50" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="500" fill="#94A3B8">Unprivileged user-mode execution</text>
+    <text x="14" y="66" font-family="monospace" font-size="9.5" font-weight="600" fill="#F59E0B">&#187; 48h Response &amp; 5d Triage SLA</text>
+  </g>
+
+  <!-- Subtle Bottom Invariant Bar -->
+  <g transform="translate(600, 484)">
+    <text text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="600" fill="#64748B" letter-spacing="1.8">LOCAL-FIRST &bull; ZERO-EGRESS CANON &bull; RUNASINVOKER &bull; 66 CONTRACT TESTS (100% GREEN) &bull; MIT</text>
+  </g>
+</svg>

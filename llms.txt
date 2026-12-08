@@ -1,0 +1,82 @@
+# assistant-core — Machine-Readable LLM Context & Architecture Specification
+
+> **Canonical Repository**: https://github.com/open201miles/assistant-core
+> **Version**: 0.2.2
+> **Last-checked**: 2026-12-08
+> **Parent Organization**: open201miles (https://github.com/open201miles)
+> **License**: MIT
+> **Audit Status**: PASS (100% test coverage across contract, behavioral, and metadata suites)
+
+---
+
+## 1. Project Purpose & Scope
+
+`assistant-core` is a neutral domain core library for autonomous desktop assistant systems.
+It was extracted from **BACH / mile200** (https://github.com/open201miles/mile200) under architectural decision D-20260830-002 so that both BACH and **201miles-operator-console** (https://github.com/open201miles/201miles-operator-console) share a single canonical implementation of core assistant primitives without code drift.
+
+- **Wave 1 (Shipped in v0.1.x)**: Message Domain Core — Order messages (`outbox`) from users to agents, reply messages (`inbox`) from agents to users linked via `parent_id`, and `OrderWorker` that dispatches pending orders to consumer-injected processing runtimes.
+- **Wave 3 (Shipped in v0.2.0)**: Notification Core — `NotificationService` with queue-before-send semantics, injected `NotifyStorage` seam, and neutral channel dispatchers (Telegram, Webhook, Discord, Slack, SMTP).
+- **Pfad B Discoverability (Shipped in v0.2.1)**: 18-point bilingual navigation parity (`README.md` & `README_de.md`), 4 target personas ([PERSONA-01] to [PERSONA-04]) with high-intent queries, 10-dimension comparative matrix vs. 4 alternatives, and expanded contract test suite.
+- **Pfad A Technical Hygiene & CI Hardening (Shipped in v0.2.2)**: PEP 561 inline typing marker (`py.typed`), `Typing :: Typed` packaging, GitHub Actions explicit read-only permissions (`permissions: contents: read`) and job timeout bounds, and contract test expansion.
+- **Pfad B Marketing, Visual Architecture & Discoverability Audit (Stand 2026-09-24)**: Canonical root `NOTICE` attribution, Level 1 SBOM Invariant Cross-Reference Matrix (`INV-LOCAL-01`..`INV-SLA-10`), dual reciprocal anchor tags (`sec-01`..`sec-18`), 20/20 topics saturation, German statutory notice (§ 521 BGB Gefälligkeitsrecht), and formal 48h Security Response SLA.
+- **Pfad A Repository Hygiene, CI Lifecycle & Plain-Text Licenses (Stand 2026-09-28)**: CI lifecycle workflows (`auto-assign.yml`, `label-sync.yml`, `labels.yml`), cloud-sync `.gitignore` hardening (canonical locks, `.pytest_temp/`), PEP 621 plain-text license companion (`THIRD_PARTY_LICENSES.txt`), pytest `--basetemp=.pytest_temp`, and contract test expansion.
+- **Pfad B Discoverability, 4-View ASCII Topology & Level 1 SBOM Companion (Stand 2026-10-02)**: ASCII Four-View Architectural Topology in Section 3 of bilingual READMEs, bilingual CONTRIBUTING.md guidelines with Plan D local workflow, fulltext license appendices and statutory notices in THIRD_PARTY_LICENSES.txt, PEP 621 canonical project URLs (Contributing, Level 1 SBOM, Third-Party Licenses Text, homepage #readme), and expanded contract test suite.
+- **Later Waves**: Chat runtime with tool interfaces (Wave 2), followed by multi-agent delegation hooks (Wave 4).
+
+---
+
+## 2. Governance & Runtime Invariants
+
+Every agent or tool interacting with `assistant-core` must uphold the following 10 invariants:
+
+1. `INV-LOCAL-01` (100% Local-First, no unsolicited egress): Zero telemetry, zero analytics, no background connections. Outbound traffic occurs only on an explicit consumer call to a configured notification destination (Wave 3 channel senders in `notify.py`).
+2. `INV-CANON-02` (Single Data Canon): Operates solely on the consumer-provided SQLite database. Never creates tables (`CREATE TABLE` prohibited), never migrates consumer schemas.
+3. `INV-PRIV-03` (Non-Elevation / RunAsInvoker): Executes in standard user mode without elevated or administrative privileges.
+4. `INV-DROPIN-04` (Drop-In Backward Compatibility): Preserves exact signatures of BACH's former `message_worker.py` (`pending_orders`, `file_reply`, `run_once`, `start_worker`).
+5. `INV-PARENT-05` (Immutable Parent-ID Order-Reply Coupling): Replies are `inbox` rows whose `parent_id` points to the order row. The link itself represents the "answered" state marker.
+6. `INV-FAILCLOSED-06` (Fail-Closed Error Isolation): Runtime exceptions during order execution leave orders in `unread`/pending state for safe retries; diagnostic logs redact all PII, exception traces, and message bodies.
+7. `INV-THREAD-07` (Deterministic Thread Lifecycle): `OrderWorker` runs as a cleanly stoppable daemon thread with event signaling, while `run_once()` enables deterministic synchronous step execution.
+8. `INV-PLATFORM-08` (Cross-Platform Parity): Identical behavior across Windows, Linux, and macOS without platform-specific dependencies.
+9. `INV-SYNC-09` (Multi-Host Sync & Lock Resilience): Fail-safe against sync race conditions and respects file-locking policies.
+10. `INV-SLA-10` (Security & Triage SLA): 48-hour response SLA and 5-business-day triage guarantee under the `open201miles` ecosystem governance.
+
+---
+
+## 3. Core API Surface & Usage
+
+```python
+from assistant_core import MessageStore, OrderWorker, default_db_path
+
+# 1. Initialize store with consumer database
+store = MessageStore("/path/to/bach.db")  # or default_db_path() via BACH_DB env
+
+# 2. Create order message (direction='outbox', sender='user', recipient=agent)
+order_id = store.create_order("ollama", "Summarize incoming tasks", subject="Digest")
+
+# 3. Query & filter messages
+orders = store.list(direction="outbox", status="unread")
+count = store.unread_count()
+
+# 4. Worker callback definition
+def process_order(text: str, chat_id: str) -> str:
+    # Consumer runtime implementation (e.g. LLM call, local tool)
+    return "Task completed."
+
+# 5. Order worker orchestration
+worker = OrderWorker(store, process_order, recipients=("ollama", "buddha", "bach"), interval=30)
+worker.run_once()  # Synchronous single-pass execution
+# or: worker.start() / worker.stop() for background daemon thread
+```
+
+---
+
+## 4. Key Documentation & Reference Artifacts
+
+- English README (18-Point Navigation): [README.md](README.md)
+- German README (18-Punkte-Navigation): [README_de.md](README_de.md)
+- Agent Skill Guide: [SKILL.md](SKILL.md)
+- Canonical Attribution & Legal Notices: [NOTICE](NOTICE)
+- Contributing Guidelines (EN/DE): [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security Policy & SLAs: [SECURITY.md](SECURITY.md)
+- Dependency Inventory, Level 1 SBOM & Licenses: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
+- Level 1 SBOM Plain-Text Companion: [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)

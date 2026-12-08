@@ -1,0 +1,67 @@
+# Python bytecode and packaging
+__pycache__/
+*.py[cod]
+*.pyc
+*$py.class
+*.egg-info/
+build/
+dist/
+wheelhouse/
+.wheel-smoke/
+.venv/
+env/
+venv/
+
+# Testing and linting caches
+.pytest_cache/
+.pytest_temp/
+.pytest_tmp*/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage/
+htmlcov/
+.tox/
+
+# Local databases and secrets
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+.env
+*.local.json
+config.local.*
+data/
+
+# Locks and multi-agent governance
+LOCK
+LOCK.*
+LOCK.user.*
+LOCK.until.*
+LOCK.condition.*
+.automation-lock
+*.lock
+LOCK*.txt
+LOCK.permissions.json
+uv.lock
+_archive/
+_intern/
+
+# Cloud-sync conflicts (Syncthing, shared sync directories)
+*-conflict-*
+*-CONFLIT-*
+*.sync-temp-*
+*.sync-conflict-*
+*.conflict
+* (kopie)*
+* (copy)*
+
+# Temporary and editor files
+*.tmp
+*.bak
+*.swp
+*~
+*.log
+Desktop.ini
+.vscode/
+.idea/
