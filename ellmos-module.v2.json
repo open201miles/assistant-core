@@ -1,0 +1,54 @@
+{
+  "schema": "ellmos.module.v2",
+  "id": "assistant-core",
+  "display_name": "Assistant Core",
+  "version": "0.2.2",
+  "category": "runtime",
+  "kind": "library",
+  "status": "active",
+  "visibility": "public",
+  "description": "Storage-injected message orders, replies, and notification dispatch for assistant applications.",
+  "package": "assistant-core",
+  "entrypoints": {
+    "python": "assistant_core"
+  },
+  "provides": [
+    "messages.orders",
+    "notifications.dispatch"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "surfaces": [
+    "library"
+  ],
+  "docs": {
+    "entry": "README.md",
+    "readme": "README.md",
+    "doc_de": "README_de.md",
+    "skill_entry": "SKILL.md",
+    "languages": [
+      "en",
+      "de"
+    ]
+  },
+  "state": {
+    "ownership": "external",
+    "location": "external"
+  },
+  "boundaries": {
+    "network": "optional",
+    "data": "application-defined",
+    "platforms": [
+      "windows",
+      "macos",
+      "linux"
+    ]
+  },
+  "source_of_truth": {
+    "type": "git-repository",
+    "path": ".",
+    "repository": "https://github.com/open201miles/assistant-core"
+  },
+  "adapters": []
+}
