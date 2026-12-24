@@ -29,7 +29,7 @@ Every contribution must verify and preserve the full suite of 10 architectural i
 7. `INV-THREAD-07`: **Deterministic Thread Lifecycle** — Daemon worker thread with clean event signaling and deterministic synchronous `run_once()` step testing.
 8. `INV-PLATFORM-08`: **Cross-Platform OS Parity** — Platform-agnostic execution across Linux, Windows, and macOS with zero binary dependencies.
 9. `INV-SYNC-09`: **Multi-Host & Sync Resilience** — Resilient against file synchronizer conflicts, multi-agent locks, and ephemeral cache pollution.
-10. `INV-SLA-10`: **48h Security & 5d Triage SLA** — Goal to security disclosures under `open201miles` guidelines.
+10. `INV-SLA-10`: **48h Security & 5d Triage SLA** — Response goal for security disclosures under `open201miles` guidelines.
 
 ### 3. Local Development Workflow (Plan D)
 
