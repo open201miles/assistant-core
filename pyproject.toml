@@ -72,6 +72,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 assistant_core = ["py.typed"]
+"assistant_core.kalender" = ["*.json", "templates/*"]
 
 [tool.pytest.ini_options]
 minversion = "7.0"
@@ -83,6 +84,8 @@ norecursedirs = [".git", ".pytest_cache", ".pytest_temp", ".ruff_cache", "build"
 [tool.ruff]
 line-length = 120
 target-version = "py310"
+# An unchanged copy, checked in its own repository.
+extend-exclude = ["src/assistant_core/kalender"]
 
 [tool.ruff.lint]
 # Keep intentional local-time exceptions meaningful across Ruff default changes.

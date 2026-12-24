@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Calendar and personal routines (2026-12-24)
+- `Life` keeps appointments and personal routines in one SQLite file that the caller chooses. It has day, week, month and
+  year views, separate calendars, copies between them and reports as HTML, PDF, Markdown, text and ICS.
+- The calendar core comes unchanged from the public skill `assist/kalender`. No new dependency and no network access.
+
 ### Discoverability, 4-View ASCII Topology, Level 1 SBOM Text Companion & PEP 621 URLs (Pfad B Audit - 2026-10-02)
 - **ASCII Four-View Architectural Topology**:
   - Embedded standard 4-view ASCII topology into Section 3 of both `README.md` and `README_de.md` (`[VIEW 1: CALLER RUNTIMES, USER INTERFACES & AGENT CLIENTS]`, `[VIEW 2: ASSISTANT-CORE NEUTRAL DOMAIN ENGINE & TRANSACTIONAL WORKER]`, `[VIEW 3: RUNTIME PERSISTENCE, SINGLE DATA CANON & AUDIT INTEGRITY]`, `[VIEW 4: AIR-GAP DEFENSE PERIMETER, ZERO-EGRESS & RUNASINVOKER BOUNDARY]`; German counterparts `[SICHT 1]` through `[SICHT 4]`).

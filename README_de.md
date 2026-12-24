@@ -90,7 +90,8 @@ Gemäß Architekturentscheidung **D-20260830-002** wurde `assistant-core` als **
 - **Nachrichtendomänen-Kern (`MessageStore`)**: Vollständiges Nachrichtenlebenszyklus-Management für Aufträge (`outbox`), Antworten (`inbox`), Prioritätsfilterung, Gelesen/Ungelesen-Status und relationale Elternverknüpfung.
 - **Asynchroner Auftragsverteiler (`OrderWorker`)**: Sauber stoppbarer Hintergrund-Daemon-Thread mit konfigurierbarem Polling-Intervall, robuster Signalsteuerung und deterministischer Einzelschritt-Ausführung über `run_once()`.
 - **Welle 3 Benachrichtigungsdienst (`NotificationService`)**: Multi-Kanal-Ereignisversand mit Queue-before-Send-Garantie, ansteckbaren `NotifyStorage`-Adaptern und isolierten Standardbibliothek-Netzwerk-Sendern (Telegram, Webhook, Discord, Slack, SMTP).
-- **Null Schema-Fußabdruck**: Führt niemals `CREATE TABLE` oder `ALTER TABLE` aus. Passt sich strikt an die existierende DDL der Tabelle `messages` an.
+- **Kalender und Routinen (`Life`)**: Termine in getrennten Kalendern und wiederkehrende persönliche Routinen, mit Tages-, Wochen-, Monats- und Jahresansicht und Berichten als HTML, PDF, Markdown, Text und ICS. Arbeitet offline in einer eigenen SQLite-Datei, deren Pfad die Anwendung vorgibt.
+- **Null Schema-Fußabdruck bei Nachrichten**: Die Nachrichtendomäne führt niemals `CREATE TABLE` oder `ALTER TABLE` aus. Nur `Life` legt Tabellen an, in seiner eigenen Datei. Der Nachrichtenteil passt sich strikt an die existierende DDL der Tabelle `messages` an.
 - **Unprivilegierte RunAsInvoker-Ausführung**: Voll funktionsfähig mit Standard-Benutzerrechten ohne administrative Freigaben oder UAC-Dialoge.
 
 ---
