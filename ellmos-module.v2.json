@@ -14,7 +14,9 @@
   },
   "provides": [
     "messages.orders",
-    "notifications.dispatch"
+    "notifications.dispatch",
+    "life.calendar",
+    "life.routines"
   ],
   "requires": [],
   "optional": [],

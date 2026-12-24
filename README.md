@@ -90,7 +90,8 @@ Under architectural decision **D-20260830-002**, `assistant-core` was extracted 
 - **Message Domain Core (`MessageStore`)**: Complete message lifecycle management covering task orders (`outbox`), replies (`inbox`), priority filtering, read/unread status tracking, and relational parent linking.
 - **Asynchronous Task Dispatcher (`OrderWorker`)**: Cleanly stoppable background daemon thread with poll interval configuration, graceful cancellation, and deterministic single-pass execution via `run_once()`.
 - **Wave 3 Notification Engine (`NotificationService`)**: Multi-channel event dispatching with queue-before-send semantics, pluggable `NotifyStorage` adapters, and isolated standard-library network senders (Telegram, Webhook, Discord, Slack, SMTP).
-- **Zero Schema Footprint**: Never executes `CREATE TABLE` or `ALTER TABLE`. Conforms strictly to the consumer's pre-existing `messages` DDL.
+- **Calendar and Routines (`Life`)**: Appointments in separate calendars and recurring personal routines, with day, week, month and year views and reports as HTML, PDF, Markdown, text and ICS. It works offline in its own SQLite file; the caller chooses the path.
+- **Zero Schema Footprint for messages**: The message domain never executes `CREATE TABLE` or `ALTER TABLE`. Only `Life` sets up tables, in its own file. Messages conform strictly to the consumer's pre-existing `messages` DDL.
 - **Unprivileged RunAsInvoker Execution**: Fully operational in standard user privileges without administrative rights or elevation prompts.
 
 ---
