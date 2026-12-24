@@ -29,7 +29,7 @@ Every contribution must verify and preserve the full suite of 10 architectural i
 7. `INV-THREAD-07`: **Deterministic Thread Lifecycle** — Daemon worker thread with clean event signaling and deterministic synchronous `run_once()` step testing.
 8. `INV-PLATFORM-08`: **Cross-Platform OS Parity** — Platform-agnostic execution across Linux, Windows, and macOS with zero binary dependencies.
 9. `INV-SYNC-09`: **Multi-Host & Sync Resilience** — Resilient against file synchronizer conflicts, multi-agent locks, and ephemeral cache pollution.
-10. `INV-SLA-10`: **48h Security & 5d Triage SLA** — Contractual commitment to security disclosures under `open201miles` guidelines.
+10. `INV-SLA-10`: **48h Security & 5d Triage SLA** — Goal to security disclosures under `open201miles` guidelines.
 
 ### 3. Local Development Workflow (Plan D)
 
@@ -88,7 +88,7 @@ Jeder Beitrag muss die 10 architektonischen Invarianten vollständig verifiziere
 7. `INV-THREAD-07`: **Deterministischer Thread-Lebenszyklus** — Sauber stoppbarer Daemon-Worker mit Ereignissignalisierung und synchronem `run_once()`-Testschritt.
 8. `INV-PLATFORM-08`: **Plattformübergreifende OS-Parität** — Identische Funktion unter Linux, Windows und macOS ohne native Binärmodule.
 9. `INV-SYNC-09`: **Multi-Host- & Sync-Resilienz** — Resilienz gegen Synchronisations-Konflikte, Multi-Agenten-Locks und temporäre Caches.
-10. `INV-SLA-10`: **48h-Sicherheits- & 5-Tage-Triage-SLA** — Verbindliche Zusage für Sicherheitsberichte gemäß `open201miles`-Governance.
+10. `INV-SLA-10`: **48h-Sicherheits- & 5-Tage-Triage-SLA** — Zielvorgabe für Sicherheitsberichte gemäß `open201miles`-Governance.
 
 ### 3. Lokaler Entwicklungs-Workflow (Plan D)
 

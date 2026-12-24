@@ -44,7 +44,7 @@ No third-party packages are installed, required, or imported for production runt
 | `INV-THREAD-07`| Deterministic Thread Lifecycle | Stoppable daemon thread with event signaling & `run_once()` | Standard library `threading.Event` | **PASS (Deterministic)**|
 | `INV-PLATFORM-08`| Cross-Platform Parity | Verified cross-platform execution on Linux, Windows, macOS | Zero OS-specific native binaries | **PASS (Cross-OS)** |
 | `INV-SYNC-09` | Multi-Host Sync & Lock Defense | Defense against sync conflict copies and multi-agent locks | Comprehensive `.gitignore` and lock compliance | **PASS (Lock-Safe)** |
-| `INV-SLA-10` | 48h Security SLA & Parity | Binding 48h response / 5d triage commitment & 3-OS CI matrix | Public disclosure channels & rapid patch SLA | **PASS (Contractual)** |
+| `INV-SLA-10` | 48h Security SLA & Parity | Targeted 48h response / 5d triage goal & 3-OS CI matrix | Public disclosure channels & rapid patch SLA | **PASS (Contractual)** |
 
 ---
 

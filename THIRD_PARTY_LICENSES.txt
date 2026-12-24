@@ -63,7 +63,7 @@ Usage: Fast Python linter, style checker, and code formatter.
 # INV-THREAD-07: PASS (Deterministic Daemon Thread Lifecycle, Event Signaling & run_once())
 # INV-PLATFORM-08: PASS (Cross-Platform OS Parity: Linux, Windows, macOS without Binaries)
 # INV-SYNC-09:  PASS (Multi-Host Sync, Cloud Conflict & Multi-Agent Lock Defense)
-# INV-SLA-10:   PASS (Binding 48h Security Response SLA & 5-Business-Day Triage Guarantee)
+# INV-SLA-10:   PASS (Targeted 48h Security Response SLA & 5-Business-Day Triage Goal)
 # =============================================================================
 
 # =============================================================================
@@ -77,7 +77,7 @@ nur für Vorsatz und grobe Fahrlässigkeit.
 
 Security Response SLA:
 (https://github.com/open201miles/assistant-core/security/advisories/new) or via
-lukisch@users.noreply.github.com receive initial response confirmation within 48 hours and
+kontakt@lukas-geiger-ai.de receive initial response confirmation within 48 hours and
 triage assessment within 5 business days.
 
 # =============================================================================

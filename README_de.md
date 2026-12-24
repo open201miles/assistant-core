@@ -19,21 +19,16 @@
 <p align="center">
   <a href="https://github.com/open201miles/assistant-core/actions/workflows/ci.yml"><img src="https://github.com/open201miles/assistant-core/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/open201miles/assistant-core/releases"><img src="https://img.shields.io/badge/version-0.2.2-blue.svg" alt="Version 0.2.2"></a>
-  <a href="https://github.com/open201miles/assistant-core"><img src="https://img.shields.io/badge/pytest-passing%20%7C%20100%25%20green-brightgreen.svg" alt="Pytest Passing"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg" alt="Python Versions"></a>
   <a href="https://github.com/open201miles/assistant-core"><img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows%20%7C%20macOS-blue.svg" alt="Platform: Multi-OS"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
-  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Privacy-100%25%20Local--First%20%7C%20Zero--Egress-brightgreen.svg" alt="Privacy: Local-First"></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-RunAsInvoker%20%7C%20Non--Elevation-blue.svg" alt="Security: RunAsInvoker"></a>
-  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security%20SLA-48h%20response%20%7C%205d%20triage-blue.svg" alt="Security SLA"></a>
   <a href="https://astral.sh/ruff"><img src="https://img.shields.io/badge/Code%20Style-Ruff-000000.svg" alt="Code Style: Ruff"></a>
   <a href="https://github.com/open201miles"><img src="https://img.shields.io/badge/Org-open201miles-orange.svg" alt="Org: open201miles"></a>
   <a href="NOTICE"><img src="https://img.shields.io/badge/Attribution-NOTICE-blue.svg" alt="Attribution: NOTICE"></a>
   <a href="SKILL.md"><img src="https://img.shields.io/badge/SKILL.md-Ready-blue.svg" alt="Agent-Skill"></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/llms.txt-Ready-blue.svg" alt="LLM Context"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Gepr%C3%BCft-2026--12--08-blue.svg" alt="Geprüft: 2026-12-08"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Last%20Checked-2026--12--08-informational.svg" alt="Last Checked"></a>
-  <a href="THIRD_PARTY_LICENSES.txt"><img src="https://img.shields.io/badge/Level%201%20SBOM-Plain%20Text%20auditiert-blue.svg" alt="Level 1 SBOM: Plain Text auditiert"></a>
   <a href="THIRD_PARTY_LICENSES.txt"><img src="https://img.shields.io/badge/Plain--Text%20Licenses-Verf%C3%BCgbar-blue.svg" alt="Plain-Text Licenses"></a>
 </p>
 
@@ -45,7 +40,7 @@
 - [2. Kernfähigkeiten & Architektur](#2-kernfaehigkeiten--architektur)
 - [3. Visuelle Systemarchitektur (Flowchart)](#3-visuelle-systemarchitektur--flowchart)
 - [4. Zielgruppen & Auffindbarkeit](#4-zielgruppen--auffindbarkeit)
-- [5. Vergleichsmatrix gegenüber Alternativen](#5-vergleichsmatrix-gegenueber-alternativen)
+- [5. Eigenschaften im Überblick](#5-vergleichsmatrix-gegenueber-alternativen)
 - [6. Governance- & Laufzeit-Invarianten](#6-governance---laufzeit-invarianten)
 - [7. Nachrichtendomäne & Zustandsautomat](#7-nachrichtendomaene--zustandsautomat)
 - [8. End-to-End Ausführungslebenszyklus](#8-end-to-end-ausfuehrungslebenszyklus)
@@ -208,17 +203,9 @@ flowchart TD
 | Persona-Kürzel | Rolle & Technisches Profil | Herausforderungen & Schmerzpunkte | Lösung durch assistant-core |
 |----------------|----------------------------|-----------------------------------|-----------------------------|
 | **[PERSONA-01]** | **Desktop-Assistenten & KI-Agenten-Architekten** | Framework-Lock-in, ressourcenintensive Daemons, monolithischer Code-Ballast, instabile Statusverwaltung. | Neutraler Fachkern mit klaren Schnittstellen (`MessageStore`, `OrderWorker`), null Laufzeitabhängigkeiten und relationaler Auftragsverfolgung. |
-| **[PERSONA-02]** | **Datenschutz- & Compliance-Beauftragte / SecOps** | Unkontrollierte Cloud-Telemetrie, ungefragte Netzwerkverbindungen, administrative Rechteanforderungen, ungeschwärzte Logs. | Strikte 100% Local-First-Garantie, unprivilegierter `RunAsInvoker`-Betrieb, geschwärztes Diagnose-Logging und formaler 48h-Sicherheits-SLA. |
+| **[PERSONA-02]** | **Datenschutz- & Compliance-Beauftragte / SecOps** | Unkontrollierte Cloud-Telemetrie, ungefragte Netzwerkverbindungen, administrative Rechteanforderungen, ungeschwärzte Logs. | Strikte 100% Local-First-Garantie, unprivilegierter `RunAsInvoker`-Betrieb, geschwärztes Diagnose-Logging und 48h-Sicherheits-SLA. |
 | **[PERSONA-03]** | **Multi-GUI & Steuerzentralen-Entwickler** | Schema-Drift zwischen CLI, Web und PySide-GUIs, Datenbank-Lock-Konflikte, doppelte SQL-Abfragen. | Ein-Datenkanon-Garantie (`INV-CANON-02`), null Schema-Mutationen und gemeinsame SQLite-Nutzung über Umgebungsvariablen oder Pfadangaben. |
 | **[PERSONA-04]** | **Benachrichtigungs- & Ereignis-Ingenieure** | Fehlerhafte Webhook-Zustellung, Benachrichtigungsverlust bei Netzausfall, Klartext-Passwörter in Konfigurationsdateien. | Welle 3 `NotificationService` mit transaktionaler Queue-before-Send-Semantik, referenzbasierter Secret-Auflösung und isolierten Sendern. |
-
-### Hochrelevante Suchanfragen (High-Intent SEO)
-
-- *„lokaler Desktop Assistent Nachrichten-Store Python"* -> `MessageStore`
-- *„entkoppelter Agent Order Worker SQLite Aufgabenwarteschlange"* -> `OrderWorker`
-- *„datenschutzkonforme lokale KI Laufzeitumgebung RunAsInvoker"* -> `assistant-core`
-- *„gleiche SQLite Datenbank mehrere Python Oberflächen ohne Drift"* -> Ein-Datenkanon
-- *„Python Benachrichtigungsdienst Warteschlange vor Versand fail-closed"* -> `NotificationService`
 
 ---
 
@@ -226,22 +213,20 @@ flowchart TD
 <a id="comparative-matrix-vs-alternatives"></a>
 <a id="5-vergleichsmatrix-gegenueber-alternativen"></a>
 <a id="vergleichsmatrix-gegenueber-alternativen"></a>
-## 5. Vergleichsmatrix gegenüber Alternativen
+## 5. Eigenschaften im Überblick
 
-Die nachfolgende Matrix vergleicht `assistant-core` mit typischen Architekturmustern entlang der 10 Governance-Invarianten:
-
-| Invarianten-Dimension | `assistant-core` | Monolithische Assistenten-Backends | Cloud-Agenten-Frameworks | Schwere Message-Broker (Celery/RabbitMQ) | Ad-Hoc SQLite / Datei-Skripte |
-|-----------------------|------------------|------------------------------------|--------------------------|------------------------------------------|-------------------------------|
-| **`INV-LOCAL-01` Zero Egress** | **100% Local-First** (Egress nur bei explizitem Nutzerbefehl) | Häufig vermischt mit Telemetrie & Analytics | Zwingender Cloud-Egress & SaaS-Abhängigkeit | Lokal, benötigt aber Netzwerk-Ports & Daemons | Unkontrollierte Netzwerkaufrufe in Skripten |
-| **`INV-CANON-02` Datenkanon** | **Null DDL-Mutationen**; Konsument besitzt Schema | Automatische Schema-Migrationen & Sperren | Proprietäre, undurchsichtige Cloud-Tabellen | Proprietäre binäre Warteschlangen-Zustände | Fragile Schema-Abweichungen & Sperrkonflikte |
-| **`INV-PRIV-03` RunAsInvoker** | **Unprivilegierter Standardnutzer** ohne Elevation | Erfordert oft Root- oder Dienstinstallation | Entfällt (Cloud), aber Worker erfordert Dienst | Hintergrunddienste benötigen Admin-Rechte | Ungeprüfte Annahmen über Betriebssystemrechte |
-| **`INV-DROPIN-04` Kompatibilität** | **100% Drop-In** für BACH `message_worker.py` | Monolith selbst (eng verzahnt) | Erfordert vollständigen Neuaufbau der App | Vollständiger Umbau der Pipeline erforderlich | Fragmentierte, inkonsistente Signaturen |
-| **`INV-PARENT-05` Relation** | **Eltern-Kind-Fremdschlüssel** als Erledigungsmarker | Fehleranfällige veränderliche Statusspalten | Opaque Task-IDs mit Webhook-Rückrufen | Flüchtige Bestätigungen ohne persistente Historie | Einfache Textspalten mit Race-Condition-Risiko |
-| **`INV-FAILCLOSED-06` Logging** | **Geschwärzte Diagnoseklassen**; null PII in Logs | Ungefilterte Stacktraces & Payload-Dumps | Logs werden an Cloud-Überwachung gesendet | Broker-Logs enthalten Rohdaten von Nachrichten | Unbehandelte Ausnahmen auf Konsole ausgegeben |
-| **`INV-THREAD-07` Threading** | **Daemon-Thread + Signal-Events + `run_once()`** | Unkontrollierte Threads blockieren die GUI | Asynchrone Schleifen mit Timeout-Abbrüchen | Hohe Komplexität bei Worker-Pool-Verwaltung | `sqlite3.OperationalError: database is locked` |
-| **`INV-PLATFORM-08` Multi-OS** | **100% Plattformunabhängig** (Win/Linux/macOS) | Plattformspezifische OS-Annahmen | Docker-Container für lokale Ausführung nötig | Kompilierungshürden von C-Modulen unter Windows | Fest verdrahtete Pfadtrennzeichen (`/` vs `\`) |
-| **`INV-SYNC-09` Multi-Host** | **Robust** gegen Sync-Konflikte & Dateisperren | Datenbankbeschädigung bei Multi-Device-Sync | Zentralisiert in der Cloud (kein lokaler Sync) | Split-Brain-Zustand ohne Routing im LAN | Stilles Überschreiben lokaler Dateiänderungen |
-| **`INV-SLA-10` Governance-SLA** | **48h Antwort- & 5d Triage-SLA** unter open201miles | Undefinierte Antwortzeiten bei Ehrenamtlichen | Teure, intransparente Enterprise-Supportstufen | Allgemeines Issue-Tracking ohne Desktop-SLA | Keinerlei Wartungs- oder Sicherheitszusagen |
+| Invarianten-Dimension | `assistant-core` |
+|-----------------------|------------------|
+| **`INV-LOCAL-01` Zero Egress** | **100% Local-First** (Egress nur bei explizitem Nutzerbefehl) |
+| **`INV-CANON-02` Datenkanon** | **Null DDL-Mutationen**; Konsument besitzt Schema |
+| **`INV-PRIV-03` RunAsInvoker** | **Unprivilegierter Standardnutzer** ohne Elevation |
+| **`INV-DROPIN-04` Kompatibilität** | **100% Drop-In** für BACH `message_worker.py` |
+| **`INV-PARENT-05` Relation** | **Eltern-Kind-Fremdschlüssel** als Erledigungsmarker |
+| **`INV-FAILCLOSED-06` Logging** | **Geschwärzte Diagnoseklassen**; null PII in Logs |
+| **`INV-THREAD-07` Threading** | **Daemon-Thread + Signal-Events + `run_once()`** |
+| **`INV-PLATFORM-08` Multi-OS** | **100% Plattformunabhängig** (Win/Linux/macOS) |
+| **`INV-SYNC-09` Multi-Host** | **Robust** gegen Sync-Konflikte & Dateisperren |
+| **`INV-SLA-10` Governance-SLA** | **48h Antwort- & 5d Triage-SLA** unter open201miles |
 
 ---
 
@@ -264,7 +249,7 @@ Alle Versionen von `assistant-core` halten ausnahmslos 10 verbindliche Architekt
 | `INV-THREAD-07` | **Deterministischer Thread-Lebenszyklus** | Daemon-Thread mit Ereignissignalen; deterministische Testbarkeit über synchronen `run_once()`-Schritt. |
 | `INV-PLATFORM-08` | **Plattformunabhängige OS-Parität** | 100% identisches Verhalten auf Linux, Windows und macOS ohne Binär-Erweiterungen. |
 | `INV-SYNC-09` | **Multi-Host & Sync-Robustheit** | Unempfindlich gegenüber Synchronisations-Rennbedingungen; ignoriert Konfliktkopien und Lock-Muster. |
-| `INV-SLA-10` | **48h Sicherheits- & 5d Triage-SLA** | Formale Sicherheitszusage gemäß den Richtlinien des `open201miles`-Ökosystems. |
+| `INV-SLA-10` | **48h Sicherheits- & 5d Triage-SLA** | Reaktionsziel bei Sicherheitsmeldungen gemäß den Richtlinien des `open201miles`-Ökosystems. |
 
 ---
 
@@ -540,7 +525,7 @@ class UnifiedMessageController:
 - **Geschwärzte Worker-Logs**: Standard-Worker-Logs protokollieren ausschließlich neutrale Diagnoseklassen (`provider_exception`, `worker_cycle_exception`) und die numerische Auftrags-ID. Fehlermeldungen, Pfade, Stacktraces und Nachrichteninhalte werden niemals in Standard-Logs ausgegeben.
 - **RunAsInvoker-Sicherheit**: Läuft vollständig unprivilegiert ohne Rechteerweiterung.
 - **Fail-Closed Verarbeitung**: Fehler während der Verarbeitung belassen die Datenbank in einem konsistenten, intakten Zustand.
-- **Formale Sicherheits-SLA**: 48-Stunden-Reaktionszeit und 5-Werktage-Triage-Zusage.
+- **Angestrebte Sicherheits-SLA**: 48-Stunden-Reaktionszeit und 5-Werktage-Triage-Zielfrist.
 - Detaillierte Richtlinien zur Meldung von Sicherheitslücken finden sich in [SECURITY.md](SECURITY.md).
 
 ---
