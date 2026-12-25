@@ -19,21 +19,16 @@
 <p align="center">
   <a href="https://github.com/open201miles/assistant-core/actions/workflows/ci.yml"><img src="https://github.com/open201miles/assistant-core/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/open201miles/assistant-core/releases"><img src="https://img.shields.io/badge/version-0.2.2-blue.svg" alt="Version 0.2.2"></a>
-  <a href="https://github.com/open201miles/assistant-core"><img src="https://img.shields.io/badge/pytest-passing%20%7C%20100%25%20green-brightgreen.svg" alt="Pytest Passing"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg" alt="Python Versions"></a>
   <a href="https://github.com/open201miles/assistant-core"><img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows%20%7C%20macOS-blue.svg" alt="Platform: Multi-OS"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
-  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Privacy-100%25%20Local--First%20%7C%20Zero--Egress-brightgreen.svg" alt="Privacy: Local-First"></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-RunAsInvoker%20%7C%20Non--Elevation-blue.svg" alt="Security: RunAsInvoker"></a>
-  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security%20SLA-48h%20response%20%7C%205d%20triage-blue.svg" alt="Security SLA"></a>
   <a href="https://astral.sh/ruff"><img src="https://img.shields.io/badge/Code%20Style-Ruff-000000.svg" alt="Code Style: Ruff"></a>
   <a href="https://github.com/open201miles"><img src="https://img.shields.io/badge/Org-open201miles-orange.svg" alt="Org: open201miles"></a>
   <a href="NOTICE"><img src="https://img.shields.io/badge/Attribution-NOTICE-blue.svg" alt="Attribution: NOTICE"></a>
   <a href="SKILL.md"><img src="https://img.shields.io/badge/SKILL.md-Ready-blue.svg" alt="Agent Skill"></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/llms.txt-Ready-blue.svg" alt="LLM Context"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Verified-2026--12--08-blue.svg" alt="Verified: 2026-12-08"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Last%20Checked-2026--12--08-informational.svg" alt="Last Checked"></a>
-  <a href="THIRD_PARTY_LICENSES.txt"><img src="https://img.shields.io/badge/Level%201%20SBOM-Plain%20Text%20Audited-blue.svg" alt="Level 1 SBOM: Plain Text Audited"></a>
   <a href="THIRD_PARTY_LICENSES.txt"><img src="https://img.shields.io/badge/Plain--Text%20Licenses-Available-blue.svg" alt="Plain-Text Licenses"></a>
 </p>
 
@@ -45,7 +40,7 @@
 - [2. Key Capabilities & Architecture](#2-key-capabilities--architecture)
 - [3. Visual Architecture & Flowchart](#3-visual-architecture--flowchart)
 - [4. Target Personas & Discoverability](#4-target-personas--discoverability)
-- [5. Comparative Matrix vs. Alternatives](#5-comparative-matrix-vs-alternatives)
+- [5. At a glance](#5-comparative-matrix-vs-alternatives)
 - [6. Governance & Runtime Invariants](#6-governance--runtime-invariants)
 - [7. Message Domain & State Machine](#7-message-domain--state-machine)
 - [8. End-to-End Execution Sequence](#8-end-to-end-execution-sequence)
@@ -209,17 +204,9 @@ flowchart TD
 | Persona Identifier | Role & Technical Profile | Primary Pain Points & Challenges | How assistant-core Resolves It |
 |--------------------|--------------------------|----------------------------------|--------------------------------|
 | **[PERSONA-01]** | **Desktop Assistant & Agent Architects** | Framework lock-in, heavy background daemons, monolithic code bloat, fragile state tracking. | Neutral domain core with clean `MessageStore` and `OrderWorker` interfaces, zero runtime dependencies, and parent-child order tracking. |
-| **[PERSONA-02]** | **Privacy & Compliance Officers / Enterprise SecOps** | Mandatory cloud telemetry, unsolicited outbound egress, administrative privilege risks, unredacted log leaks. | Strict 100% Local-First zero-egress guarantee, unprivileged `RunAsInvoker` mode, redacted diagnostic logging, and formal 48h SLA. |
+| **[PERSONA-02]** | **Privacy & Compliance Officers / Enterprise SecOps** | Mandatory cloud telemetry, unsolicited outbound egress, administrative privilege risks, unredacted log leaks. | Strict 100% Local-First zero-egress guarantee, unprivileged `RunAsInvoker` mode, redacted diagnostic logging, and 48h SLA. |
 | **[PERSONA-03]** | **Multi-UI & Control Center Developers** | Schema drift between CLI, web, and desktop GUIs, database lock contention, duplicate SQL queries. | Single data canon contract (`INV-CANON-02`), zero schema mutations, and shared SQLite access via environment variable or explicit path. |
 | **[PERSONA-04]** | **Notification & Event Integration Engineers** | Fragile webhook dispatching, loss of alerts on network drops, plain-text credential leaks in configs. | Wave 3 `NotificationService` with transactional queue-before-send semantics, named secret resolution (`resolve_secret_refs`), and isolated channel senders. |
-
-### High-Intent Search Queries
-
-- *"local python assistant message store without cloud dependencies"* -> `MessageStore`
-- *"decoupled desktop ai agent order worker sqlite queue"* -> `OrderWorker`
-- *"zero telemetry python assistant runtime runasinvoker"* -> `assistant-core`
-- *"sqlite single data canon agent multi gui control center"* -> Single Data Canon
-- *"python agent notification queue before send fail closed"* -> `NotificationService`
 
 ---
 
@@ -227,22 +214,20 @@ flowchart TD
 <a id="comparative-matrix-vs-alternatives"></a>
 <a id="5-vergleichsmatrix-gegenueber-alternativen"></a>
 <a id="vergleichsmatrix-gegenueber-alternativen"></a>
-## 5. Comparative Matrix vs. Alternatives
+## 5. At a glance
 
-The table below contrasts `assistant-core` against common architectural approaches across the 10 runtime invariants:
-
-| Invariant Dimension | `assistant-core` | Monolithic Assistant Backends | Cloud Agent Frameworks | Heavy Message Brokers (Celery/RabbitMQ) | Ad-Hoc SQLite / File Scripts |
-|---------------------|------------------|-------------------------------|------------------------|-----------------------------------------|------------------------------|
-| **`INV-LOCAL-01` Zero Egress** | **100% Local-First** (egress strictly on user notification) | Often bundles telemetry & cloud checks | Mandatory cloud egress & SaaS reliance | Local, but opens network ports/daemons | Uncontrolled network imports across scripts |
-| **`INV-CANON-02` Single Canon** | **Zero DDL mutations**; consumer owns database schema | Monolithic auto-migrations & schema locks | Vendor-hosted opaque cloud schemas | Proprietary binary message queue state | Fragile schema drift & concurrent DDL conflicts |
-| **`INV-PRIV-03` RunAsInvoker** | **Unprivileged standard user** execution | Often requires system service / root rights | N/A (cloud), but worker requires system daemon | Daemon services require admin installation | Unchecked OS privilege assumptions |
-| **`INV-DROPIN-04` Compatibility** | **100% Drop-in** for BACH `message_worker.py` | Monolith itself (tightly coupled) | Requires total application rewrite | Requires rewriting complete order pipeline | Fragmented and drifting function signatures |
-| **`INV-PARENT-05` Relational Link** | **Parent-child foreign key** as answered marker | Fragile mutable status flag columns | Opaque task IDs with async webhook polling | Ephemeral acknowledgments without relational history | Simple string columns prone to race conditions |
-| **`INV-FAILCLOSED-06` Safe Logging** | **Redacted diagnostic classes**; zero PII in logs | Raw stack traces & message body dumps | Logs exported to cloud monitoring dashboards | Log files contain raw message payload dumps | Uncaught tracebacks printed to stdout |
-| **`INV-THREAD-07` Threading** | **Daemon thread + event signaling + `run_once()`** | Unmanaged background threads freezing GUI | Async event loops prone to timeout disconnects | High consumer worker pool complexity | `sqlite3.OperationalError: database is locked` |
-| **`INV-PLATFORM-08` Multi-OS** | **100% Cross-Platform** (Win/Linux/macOS) pure Python | Hardcoded platform OS assumptions | Docker container mandatory for local execution | Erlang / C build compilation hurdles on Windows | Hardcoded path separators (`/` vs `\`) |
-| **`INV-SYNC-09` Multi-Host** | **Resilient** to sync conflicts & file locks | Corrupts database on multi-device sync | Cloud centralized (no local multi-host sync) | Split-brain cluster state without LAN routing | Silent overwriting of file state |
-| **`INV-SLA-10` Governance SLA** | **48h response & 5d triage SLA** under open201miles | Undefined volunteer maintainer response | Opaque enterprise paywalled support tiers | Broad community bug tracker without desktop SLA | Zero maintenance or security commitments |
+| Invariant Dimension | `assistant-core` |
+|---------------------|------------------|
+| **`INV-LOCAL-01` Zero Egress** | **100% Local-First** (egress strictly on user notification) |
+| **`INV-CANON-02` Single Canon** | **Zero DDL mutations**; consumer owns database schema |
+| **`INV-PRIV-03` RunAsInvoker** | **Unprivileged standard user** execution |
+| **`INV-DROPIN-04` Compatibility** | **100% Drop-in** for BACH `message_worker.py` |
+| **`INV-PARENT-05` Relational Link** | **Parent-child foreign key** as answered marker |
+| **`INV-FAILCLOSED-06` Safe Logging** | **Redacted diagnostic classes**; zero PII in logs |
+| **`INV-THREAD-07` Threading** | **Daemon thread + event signaling + `run_once()`** |
+| **`INV-PLATFORM-08` Multi-OS** | **100% Cross-Platform** (Win/Linux/macOS) pure Python |
+| **`INV-SYNC-09` Multi-Host** | **Resilient** to sync conflicts & file locks |
+| **`INV-SLA-10` Governance SLA** | **48h response & 5d triage SLA** under open201miles |
 
 ---
 
@@ -265,7 +250,7 @@ All releases of `assistant-core` uphold 10 strict architectural invariants:
 | `INV-THREAD-07` | **Deterministic Thread Lifecycle** | Daemon thread with event signaling; deterministic testability via synchronous `run_once()`. |
 | `INV-PLATFORM-08` | **Cross-Platform OS Parity** | 100% platform-agnostic across Linux, Windows, and macOS without binary extensions. |
 | `INV-SYNC-09` | **Multi-Host & Sync Resilience** | Resilient against sync race conditions; ignores conflict copies and multi-agent lock patterns. |
-| `INV-SLA-10` | **48h Security & 5d Triage SLA** | Formal vulnerability commitment under the `open201miles` ecosystem guidelines. |
+| `INV-SLA-10` | **48h Security & 5d Triage SLA** | Vulnerability response goal under the `open201miles` ecosystem guidelines. |
 
 ---
 
@@ -541,7 +526,7 @@ class UnifiedMessageController:
 - **Redacted Worker Logs**: Standard worker logs record only stable diagnostic classes (`provider_exception`, `worker_cycle_exception`) and opaque order IDs. Exception names, messages, tracebacks, database paths, and message bodies are never written to standard logs.
 - **RunAsInvoker Security**: Operates completely unprivileged without elevation.
 - **Fail-Closed Processing**: Runtime failures leave database state consistent and intact.
-- **Formal Security SLA**: 48-hour response and 5-business-day triage commitment.
+- **Security response goal**: 48-hour response and 5-business-day triage goal.
 - Detailed vulnerability reporting guidelines are provided in [SECURITY.md](SECURITY.md).
 
 ---
