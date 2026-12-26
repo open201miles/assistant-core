@@ -24,6 +24,7 @@
   "surfaces": [
     "library"
   ],
+  "languages": ["en", "de"],
   "docs": {
     "entry": "README.md",
     "readme": "README.md",
