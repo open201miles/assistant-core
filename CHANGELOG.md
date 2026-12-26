@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- ICS reports keep the same UID for each routine and due date. Use the explicit, transactional
+  `Life.prepare_exchange()` upgrade once for old routine stores. Exports leave the source alone.
+
 ### Calendar and personal routines (2026-12-24)
 - `Life` keeps appointments and personal routines in one SQLite file that the caller chooses. It has day, week, month and
   year views, separate calendars, copies between them and reports as HTML, PDF, Markdown, text and ICS.

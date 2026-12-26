@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
+from uuid import uuid4
 
 from .kalender import kalender_core as core
 
@@ -24,7 +25,8 @@ _ROUTINES = """
 CREATE TABLE IF NOT EXISTS routines (
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT, category TEXT, interval_type TEXT,
     interval_value INTEGER DEFAULT 1, specific_day TEXT, last_completed_at TEXT, next_due_at TEXT,
-    is_active INTEGER DEFAULT 1, priority INTEGER DEFAULT 2, duration_minutes INTEGER, assigned_agent TEXT
+    is_active INTEGER DEFAULT 1, priority INTEGER DEFAULT 2, duration_minutes INTEGER, assigned_agent TEXT,
+    exchange_id TEXT UNIQUE
 )
 """
 
@@ -49,6 +51,17 @@ def _window(view: str, day: date) -> dict[str, str]:
         "year": ("year_str", f"{day:%Y}"),
     }[view]
     return {"view": view, key: value}
+
+
+class ExchangeNotPrepared(ValueError):
+    """Call Life.prepare_exchange on the existing routine store before exchanging it."""
+
+
+def _exchange_id(row: Mapping[str, Any]) -> str:
+    value = row["exchange_id"]
+    if not isinstance(value, str) or len(value) != 32 or any(c not in "0123456789abcdef" for c in value):
+        raise ExchangeNotPrepared
+    return value
 
 
 class Life:
@@ -94,7 +107,8 @@ class Life:
         if routines and ROUTINE_CALENDAR in (core.parse_calendar_filter(calendars) or [ROUTINE_CALENDAR]):
             found += [{"id": f"routine_{row['id']}", "title": row["name"], "date": row["next_due_at"][:10], "time": None,
                        "end_time": None, "location": row["category"], "description": row["description"],
-                       "calendar_id": ROUTINE_CALENDAR, "category": "routine", "status": "planned", "is_routine": True}
+                       "calendar_id": ROUTINE_CALENDAR, "category": "routine", "status": "planned", "is_routine": True,
+                       "exchange_id": dict(row).get("exchange_id")}
                       for row in due]
         return sorted(found, key=lambda event: (event["date"], event["time"] or ""))
 
@@ -117,17 +131,49 @@ class Life:
         if not core.delete_event(self.path, event_id):
             raise KeyError(event_id)
 
+    def prepare_exchange(self) -> int:
+        """Explicit upgrade of an existing Life store. Never run this during an export."""
+        with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=rw", uri=True)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            if "exchange_id" not in {row[1] for row in db.execute("PRAGMA table_info(routines)")}:
+                db.execute("ALTER TABLE routines ADD COLUMN exchange_id TEXT")
+                db.execute("CREATE UNIQUE INDEX routine_exchange_ids ON routines(exchange_id)")
+            count = db.execute("UPDATE routines SET exchange_id = lower(hex(randomblob(16))) "
+                               "WHERE exchange_id IS NULL").rowcount
+            return count
+
+    def routines_for_exchange(self) -> list[dict[str, Any]]:
+        """Stable library entries without local identifiers, completion history or agent assignments."""
+        if not self.path.exists():
+            return []
+        with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            db.row_factory = sqlite3.Row
+            columns = {row[1] for row in db.execute("PRAGMA table_info(routines)")}
+            if not columns:
+                return []
+            if "exchange_id" not in columns:
+                raise ExchangeNotPrepared
+            rows = db.execute("SELECT exchange_id, name, description, interval_type, interval_value, "
+                              "specific_day, is_active FROM routines ORDER BY id")
+            return [{**dict(row), "exchange_id": _exchange_id(row)} for row in rows]
+
     def report(self, view: str, day: date, fmt: str, calendars: str = "all") -> bytes:
         """The period as html, pdf, md, txt or ics, due routines included."""
-        # The core renders one store. It gets a copy with the routines as entries, so its own files stay unchanged.
+        # Use the same snapshot for appointments and routines. Only the private copy may be upgraded.
         with TemporaryDirectory() as folder:
             copy = Path(folder) / "report.db"
-            with closing(self._open()) as source, closing(sqlite3.connect(copy)) as target:
-                source.backup(target)
-            for event in self.events(view, day, calendars):
+            if self.path.exists():
+                uri = self.path.resolve().as_uri() + "?mode=ro"
+                with closing(sqlite3.connect(uri, uri=True)) as source, closing(sqlite3.connect(copy)) as target:
+                    source.backup(target)
+            snapshot = Life(copy)
+            for event in snapshot.events(view, day, calendars):
                 if event.get("is_routine"):
+                    uid = None
+                    if fmt == "ics":
+                        uid = f"{_exchange_id(event)}-{event['date']}@routine.mile201"
                     core.add_event(copy, event["title"], event["date"], location=event["location"],
-                                   calendar_id=ROUTINE_CALENDAR)
+                                   calendar_id=ROUTINE_CALENDAR, ics_uid=uid)
             result = core.render_report(copy, fmt=fmt, calendar=calendars, **_window(view, day))
         return result["pdf_bytes"] if fmt == "pdf" else result["content"].encode()
 
@@ -152,9 +198,13 @@ class Life:
         return row
 
     def add_routine(self, values: Mapping[str, Any], today: date) -> int:
-        return self._change(
-            f"INSERT INTO routines ({', '.join(FIELDS)}, next_due_at) VALUES ({', '.join(':' + f for f in FIELDS)}, :today)",
-            {**self._routine(values), "today": today.isoformat()})
+        params = {**self._routine(values), "next_due_at": today.isoformat()}
+        with closing(self._open()) as db, db:
+            if "exchange_id" in {row[1] for row in db.execute("PRAGMA table_info(routines)")}:
+                params["exchange_id"] = uuid4().hex
+            fields = ", ".join(params)
+            placeholders = ", ".join(":" + field for field in params)
+            return int(db.execute(f"INSERT INTO routines ({fields}) VALUES ({placeholders})", params).lastrowid)
 
     def update_routine(self, routine_id: int, values: Mapping[str, Any]) -> None:
         self._change(f"UPDATE routines SET {', '.join(f'{f} = :{f}' for f in FIELDS)} WHERE id = :id",

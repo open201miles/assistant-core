@@ -98,3 +98,77 @@ def test_a_routines_table_from_mile200_is_kept(tmp_path):
     old = Life(tmp_path / "old.db")
     assert old.routines(DAY)[0]["is_overdue"]
     assert old.complete_routine(1, DAY) == date(2027, 6, 10)
+
+
+def test_ics_identity_is_the_routine_and_local_due_day(life, tmp_path):
+    import re
+
+    def uid(source, day=DAY, view="day"):
+        return set(re.findall(rb"^UID:([^\r\n]+)", source.report(view, day, "ics"), re.MULTILINE))
+
+    number = life.add_routine(ROUTINE, DAY)
+    first = uid(life)
+    assert len(first) == 1 and b"2027-03-10@routine.mile201" in next(iter(first))
+    assert b"DTSTART;VALUE=DATE:20270310" in life.report("day", DAY, "ics")
+    life.update_routine(number, {**ROUTINE, "name": "Changed"})
+    assert uid(Life(life.path), view="month") == first
+    other = Life(tmp_path / "independent.db")
+    other.add_routine(ROUTINE, DAY)
+    assert not uid(other) & first
+    life.add_routine(ROUTINE, DAY)
+    assert len(uid(life)) == 2
+    life.complete_routine(number, DAY)
+    assert uid(life, date(2027, 3, 17)).isdisjoint(first)
+    assert len(uid(life, date(2027, 3, 17))) == 1
+    life.delete_routine(number)
+    other.delete_routine(1)
+    old_id = other.add_routine(ROUTINE, DAY)
+    before = uid(other)
+    other.delete_routine(old_id)
+    assert other.add_routine(ROUTINE, DAY) == old_id
+    assert not uid(other) & before
+
+
+def test_exchange_upgrade_is_explicit_atomic_and_repeatable(life):
+    from assistant_core import ExchangeNotPrepared
+
+    life.add_routine(ROUTINE, DAY)
+    life.add_routine(ROUTINE, DAY)
+    with closing(sqlite3.connect(life.path)) as db:
+        db.execute("CREATE TABLE old AS SELECT id, name, category, interval_type, interval_value, "
+                   "specific_day, is_active, description, next_due_at FROM routines")
+        db.execute("DROP TABLE routines")
+        db.execute("ALTER TABLE old RENAME TO routines")
+        db.execute("CREATE TRIGGER refusal BEFORE UPDATE ON routines WHEN OLD.id = 2 "
+                   "BEGIN SELECT RAISE(ABORT, 'fixture'); END")
+        db.commit()
+    original = life.path.read_bytes()
+    with pytest.raises(ExchangeNotPrepared):
+        life.report("day", DAY, "ics")
+    with pytest.raises(ExchangeNotPrepared):
+        life.routines_for_exchange()
+    assert life.report("day", DAY, "ics", "user").startswith(b"BEGIN:VCALENDAR")
+    assert life.path.read_bytes() == original
+    with pytest.raises(sqlite3.IntegrityError):
+        life.prepare_exchange()
+    with closing(sqlite3.connect(life.path)) as db:
+        assert "exchange_id" not in {row[1] for row in db.execute("PRAGMA table_info(routines)")}
+        db.execute("DROP TRIGGER refusal")
+        db.commit()
+    assert life.prepare_exchange() == 2
+    rows = life.routines_for_exchange()
+    assert len({row["exchange_id"] for row in rows}) == 2
+    restarted = Life(life.path)
+    assert restarted.prepare_exchange() == 0
+    before = life.path.read_bytes()
+    assert restarted.routines_for_exchange() == rows
+    assert restarted.report("day", DAY, "ics").count(b"UID:") == 2
+    assert life.path.read_bytes() == before
+
+
+def test_export_does_not_create_a_missing_store(life):
+    assert life.routines_for_exchange() == []
+    assert life.report("day", DAY, "ics").startswith(b"BEGIN:VCALENDAR")
+    with pytest.raises(sqlite3.OperationalError):
+        life.prepare_exchange()
+    assert not life.path.exists()

@@ -4,7 +4,7 @@
 Wave 1 ships the message domain (orders and replies). Wave 3 adds the notify
 core with a storage adapter. Both are consumer-agnostic and own no data canon.
 """
-from .life import Life
+from .life import ExchangeNotPrepared, Life
 from .messages import (
     DEFAULT_RECIPIENTS,
     POLL_SECONDS,
@@ -38,6 +38,7 @@ __all__ = [
     "DEFAULT_RECIPIENTS",
     "POLL_SECONDS",
     "ChannelConfig",
+    "ExchangeNotPrepared",
     "Life",
     "MessageStore",
     "NotificationRecord",
