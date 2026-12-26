@@ -64,6 +64,15 @@ def _exchange_id(row: Mapping[str, Any]) -> str:
     return value
 
 
+def _occurrence_uid(event: Mapping[str, Any], *, required: bool = False) -> str | None:
+    try:
+        return f"{_exchange_id(event)}-{event['date']}@routine.mile201"
+    except ExchangeNotPrepared:
+        if required:
+            raise
+        return None
+
+
 class Life:
     """Calendar and routines of one person. Unknown ids raise KeyError, wrong values ValueError."""
 
@@ -105,11 +114,17 @@ class Life:
                              (first.isoformat(), last.isoformat())).fetchall()
         found = core.get_events_by_date_range(self.path, first.isoformat(), last.isoformat(), calendar=calendars)
         if routines and ROUTINE_CALENDAR in (core.parse_calendar_filter(calendars) or [ROUTINE_CALENDAR]):
-            found += [{"id": f"routine_{row['id']}", "title": row["name"], "date": row["next_due_at"][:10], "time": None,
+            occurrences = [{"id": f"routine_{row['id']}", "title": row["name"], "date": row["next_due_at"][:10], "time": None,
                        "end_time": None, "location": row["category"], "description": row["description"],
                        "calendar_id": ROUTINE_CALENDAR, "category": "routine", "status": "planned", "is_routine": True,
                        "exchange_id": dict(row).get("exchange_id")}
                       for row in due]
+            # The selected live routine takes precedence over its own imported copies.
+            # Keep appointments with the same title or date but a different identity.
+            uids = {uid for event in occurrences if (uid := _occurrence_uid(event))}
+            found = [event for event in found
+                     if event.get("ics_uid") not in uids and event.get("external_id") not in uids]
+            found.extend(occurrences)
         return sorted(found, key=lambda event: (event["date"], event["time"] or ""))
 
     def add_event(self, title: str, day: str, time: str | None = None, **fields: Any) -> str:
@@ -159,6 +174,12 @@ class Life:
 
     def report(self, view: str, day: date, fmt: str, calendars: str = "all") -> bytes:
         """The period as html, pdf, md, txt or ics, due routines included."""
+        if not fmt:
+            cfg = core.load_kalender_config()["config"]
+            fmt = (cfg.get("output") or {}).get("default_format") or "html"
+        fmt = str(fmt).strip().lower()
+        if fmt not in core.VALID_REPORT_FORMATS:
+            raise ValueError(f"Unknown report format: {fmt!r}")
         # Use the same snapshot for appointments and routines. Only the private copy may be upgraded.
         with TemporaryDirectory() as folder:
             copy = Path(folder) / "report.db"
@@ -167,13 +188,17 @@ class Life:
                 with closing(sqlite3.connect(uri, uri=True)) as source, closing(sqlite3.connect(copy)) as target:
                     source.backup(target)
             snapshot = Life(copy)
-            for event in snapshot.events(view, day, calendars):
-                if event.get("is_routine"):
-                    uid = None
-                    if fmt == "ics":
-                        uid = f"{_exchange_id(event)}-{event['date']}@routine.mile201"
-                    core.add_event(copy, event["title"], event["date"], location=event["location"],
-                                   calendar_id=ROUTINE_CALENDAR, ics_uid=uid)
+            due = [(event, _occurrence_uid(event, required=fmt == "ics"))
+                   for event in snapshot.events(view, day, calendars) if event.get("is_routine")]
+            # An import into another calendar can have a prefixed ics_uid but the
+            # original external_id. Reconcile only the isolated report snapshot.
+            if due:
+                with closing(sqlite3.connect(copy)) as db, db:
+                    db.executemany("DELETE FROM events WHERE ics_uid = ? OR external_id = ?",
+                                   [(uid, uid) for _, uid in due if uid])
+            for event, uid in due:
+                core.add_event(copy, event["title"], event["date"], location=event["location"],
+                               calendar_id=ROUTINE_CALENDAR, ics_uid=uid)
             result = core.render_report(copy, fmt=fmt, calendar=calendars, **_window(view, day))
         return result["pdf_bytes"] if fmt == "pdf" else result["content"].encode()
 

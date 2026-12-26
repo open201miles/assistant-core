@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - ICS reports keep the same UID for each routine and due date. Use the explicit, transactional
   `Life.prepare_exchange()` upgrade once for old routine stores. Exports leave the source alone.
+- Normalize report formats before assigning UIDs. Keep a due routine once when its calendar
+  entry has been imported back, even after a rename. Imported copies remain in the source.
 
 ### Calendar and personal routines (2026-12-24)
 - `Life` keeps appointments and personal routines in one SQLite file that the caller chooses. It has day, week, month and

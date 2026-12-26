@@ -172,3 +172,59 @@ def test_export_does_not_create_a_missing_store(life):
     with pytest.raises(sqlite3.OperationalError):
         life.prepare_exchange()
     assert not life.path.exists()
+
+@pytest.mark.parametrize("fmt", ["ICS", "  iCs ", "ics"])
+def test_exports_survive_ics_returning_to_the_same_calendar(life, fmt):
+    from assistant_core.kalender import kalender_core as core
+
+    number = life.add_routine(ROUTINE, DAY)
+    source = life.report("day", DAY, "ics").decode()
+    uid = core.parse_ics_events(source)[0]["uid"]
+    for destination in ("user", "routinen"):
+        core.import_ics(life.path, source, calendar_id=destination, raw_text=True)
+    # A distinct event with an identical title and date must stay visible.
+    life.add_event(ROUTINE["name"], DAY.isoformat())
+    life.update_routine(number, {**ROUTINE, "name": "Revised routine"})
+    original = life.path.read_bytes()
+
+    for calendars in ("all", "routinen", "user", "user, routinen"):
+        report = Life(life.path).report("day", DAY, fmt, calendars)
+        events = core.parse_ics_events(report.decode())
+        assert len(events) == (1 if calendars == "routinen" else 2)
+        assert [row["title"] for row in events if row["uid"] == uid] == [
+            ROUTINE["name"] if calendars == "user" else "Revised routine"
+        ]
+    assert life.path.read_bytes() == original
+    assert len(life.events("day", DAY)) == 2
+    assert len(life.events("day", DAY, routines=False)) == 3
+    assert len(life.events("day", DAY, "user")) == 2
+
+
+@pytest.mark.parametrize("fmt", ["ICS", "  iCs "])
+def test_unprepared_export_rejects_all_accepted_ics_spellings(life, fmt):
+    from assistant_core import ExchangeNotPrepared
+
+    life.add_routine(ROUTINE, DAY)
+    with closing(sqlite3.connect(life.path)) as db, db:
+        db.execute("UPDATE routines SET exchange_id=NULL")
+    original = life.path.read_bytes()
+    with pytest.raises(ExchangeNotPrepared):
+        life.report("day", DAY, fmt)
+    assert life.path.read_bytes() == original
+
+
+def test_report_uses_the_selected_output_format(life, monkeypatch):
+    from assistant_core.kalender import kalender_core as core
+
+    life.add_routine(ROUTINE, DAY)
+    assert life.report("day", DAY, " PDF ").startswith(b"%PDF")
+    expected = core.parse_ics_events(life.report("day", DAY, "ics").decode())[0]["uid"]
+    original = core.load_kalender_config
+
+    def default_ics(*args, **kwargs):
+        config = original(*args, **kwargs)
+        config["config"]["output"]["default_format"] = "ics"
+        return config
+
+    monkeypatch.setattr(core, "load_kalender_config", default_ics)
+    assert core.parse_ics_events(life.report("day", DAY, "").decode())[0]["uid"] == expected
