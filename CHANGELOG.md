@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Project a selected agenda into a filtered list and matching text, Markdown, HTML and PDF reports.
+- Read U4A counts, energy and date from an explicitly selected local snapshot without returning private fields.
+
 - ICS reports keep the same UID for each routine and due date. Use the explicit, transactional
   `Life.prepare_exchange()` upgrade once for old routine stores. Exports leave the source alone.
 - Normalize report formats before assigning UIDs. Keep a due routine once when its calendar
