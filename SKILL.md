@@ -7,11 +7,13 @@
 
 ## What This Module Does
 
-`assistant-core` provides consumer-agnostic domain primitives for desktop assistant systems without owning or mutating database schemas:
+`assistant-core` provides reusable tools for desktop assistants. Each caller chooses the sources and grants device access.
 
 - **Message Domain (`MessageStore`, legacy drop-ins):** manages orders (`outbox`) and linked replies (`inbox` via immutable `parent_id`) against a consumer-supplied SQLite `messages` table (`INV-CANON-02`, zero `CREATE TABLE` or DDL alterations).
 - **Order Worker (`OrderWorker`, `run_once`, `start_worker`):** polls unread orders and dispatches them to a consumer callback, logging only redacted diagnostic classes (`provider_exception`, `worker_cycle_exception`) and numeric order IDs.
 - **Notification Core (`NotificationService`, `NotifyStorage`, `CHANNELS`):** queue-before-send dispatching via standard-library senders (`send_webhook`, `send_discord_webhook`, `send_slack`, `send_telegram`, `send_email`) and `resolve_secret_refs`.
+- **Life**. `assistant_core.Life` manages a separate calendar and routines database. Its explicit exchange upgrade can update an existing schema. Back up the store before calling it.
+- **Read-only views**. Use `assistant_core.agenda.agenda_overview` or `assistant_core.agenda_report.agenda_report` on an approved document. Use `assistant_core.health_summary.health_summary` on an explicitly selected, stationary local snapshot only. Never select a personal source automatically.
 
 ## Prerequisites & Installation
 

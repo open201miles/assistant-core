@@ -7,7 +7,7 @@
   "kind": "library",
   "status": "active",
   "visibility": "public",
-  "description": "Storage-injected message orders, replies, and notification dispatch for assistant applications.",
+  "description": "Messages, notifications, calendars, routines, agenda reports and local aggregate summaries for assistant applications.",
   "package": "assistant-core",
   "entrypoints": {
     "python": "assistant_core"
@@ -16,7 +16,9 @@
     "messages.orders",
     "notifications.dispatch",
     "life.calendar",
-    "life.routines"
+    "life.routines",
+    "life.agenda",
+    "life.health-summary"
   ],
   "requires": [],
   "optional": [],
