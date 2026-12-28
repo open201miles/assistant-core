@@ -1,5 +1,9 @@
 # Security Policy / Sicherheitsrichtlinie
 
+> **Response times:** This is a small open-source project. All response times named in this repository are goals, not commitments.
+>
+> **Antwortzeiten:** Dies ist ein kleines Open-Source-Projekt. Alle in diesem Repository genannten Antwortzeiten sind Ziele, keine Zusagen.
+
 [English](#english) | [Deutsch](#deutsch)
 
 ---
@@ -20,7 +24,7 @@ The `assistant-core` team takes the security, reliability, and data privacy of l
 
 2. **Direct Maintainer Contact**:
    If GitHub Advisories is unavailable, contact:
-   - `lukisch@users.noreply.github.com` (Project Maintainer)
+   - `kontakt@lukas-geiger-ai.de` (Project Maintainer)
 
 ### Supported Versions
 
@@ -35,7 +39,7 @@ Only the latest active minor release line receives security patches and vulnerab
 ### Service Level Agreements (SLAs)
 
 - **48-Hour Initial Response SLA**: We acknowledge receipt of any security disclosure within 48 hours.
-- **5-Business-Day Triage Guarantee**: A comprehensive assessment, classification, and reproduction status will be delivered within 5 business days.
+- **5-Business-Day Triage Goal**: A comprehensive assessment, classification, and reproduction status will be delivered within 5 business days.
 - **Remediation & Advisory**: Coordinated security patches will be published alongside a GitHub Advisory and release notes.
 
 ### German Statutory Notice & Liability Limitation (§ 521 BGB Gefälligkeitsrecht)
@@ -69,7 +73,7 @@ Das Team von `assistant-core` legt höchsten Wert auf Sicherheit, Stabilität un
 
 2. **Direkter Maintainer-Kontakt**:
    Falls GitHub Advisories nicht verfügbar ist:
-   - `lukisch@users.noreply.github.com` (Projekt-Maintainer)
+   - `kontakt@lukas-geiger-ai.de` (Projekt-Maintainer)
 
 ### Unterstützte Versionen
 
@@ -84,7 +88,7 @@ Nur die aktuelle Minor-Releaseserie wird aktiv mit Sicherheitsupdates versorgt:
 ### Service-Level-Agreements (SLAs)
 
 - **48-Stunden-Reaktions-SLA**: Jede Sicherheitsmeldung wird innerhalb von 48 Stunden bestätigt.
-- **5-Werktage-Triage-Zusage**: Eine vollständige technische Bewertung, Einstufung und Reproduktionsanalyse erfolgt innerhalb von 5 Werktagen.
+- **5-Werktage-Triage-Zielfrist**: Eine vollständige technische Bewertung, Einstufung und Reproduktionsanalyse erfolgt innerhalb von 5 Werktagen.
 - **Transparente Fehlerbehebung**: Sicherheitspatches werden als koordinierter Release gemeinsam mit einem GitHub Advisory bereitgestellt.
 
 ### Gesetzlicher Hinweis & Haftungsbeschränkung (§ 521 BGB Gefälligkeitsrecht)

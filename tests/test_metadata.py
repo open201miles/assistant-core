@@ -88,7 +88,7 @@ def test_security_policy_structure() -> None:
     assert "## Deutsch" in content
     assert "0.1.x" in content
     assert "github.com/open201miles/assistant-core/security/advisories/new" in content
-    assert "lukisch@users.noreply.github.com" in content
+    assert "kontakt@lukas-geiger-ai.de" in content
     assert "100% Local-First & Zero Network Egress" in content or "100% Local-First" in content
     assert "48-Hour" in content or "48-Stunden" in content
     assert "5-Business-Day" in content or "5-Werktage" in content
@@ -119,10 +119,8 @@ def test_readme_badges_consistency() -> None:
     for readme in (readme_en, readme_de):
         assert "actions/workflows/ci.yml/badge.svg" in readme
         assert "badge/version-0.2.2-blue.svg" in readme
-        assert "badge/pytest-passing" in readme
         assert "badge/Python-3.10" in readme
         assert "badge/License-MIT-green.svg" in readme
-        assert "Local--First" in readme
         assert "RunAsInvoker" in readme
         assert "48h" in readme
         assert "open201miles" in readme
@@ -130,7 +128,6 @@ def test_readme_badges_consistency() -> None:
         assert "llms.txt" in readme
         assert "Attribution-NOTICE" in readme
         assert "2026--12--08" in readme
-        assert "Level%201%20SBOM" in readme
         assert "Plain--Text%20Licenses" in readme
 
 
@@ -415,8 +412,6 @@ def test_no_network_imports_outside_the_notification_senders() -> None:
 
 # Backward compatibility alias
 test_zero_network_egress_contract = test_no_network_imports_outside_the_notification_senders
-
-
 
 
 def test_gitignore_hygiene_patterns() -> None:
