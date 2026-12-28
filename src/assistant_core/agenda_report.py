@@ -7,7 +7,7 @@ import re
 import textwrap
 from datetime import date
 
-from .agenda import agenda_overview
+from .agenda import agenda_overview, normalize_horizon
 
 _LABELS = {
     "de": ("Kurzfristig", "Mittelfristig", "Langfristig", "Alle Zeiträume", "Keine Einträge",
@@ -64,6 +64,7 @@ def agenda_report(document: dict, fmt: str, horizon: str = "all", *,
     """Export the same filtered projection as the GUI. No calendar or task fallback."""
     if fmt not in ("html", "txt", "md", "pdf") or language not in ("de", "en"):
         raise ValueError("invalid agenda report")
+    horizon = normalize_horizon(horizon)
     data = agenda_overview(document, horizon, today=today)
     short, medium, long, all_times, empty, weight, progress, due = _LABELS[language]
     labels = {"short": short, "mid": medium, "long": long, "all": all_times}

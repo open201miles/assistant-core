@@ -162,3 +162,35 @@ def test_file_swap_during_read_discards_measurements(tmp_path, monkeypatch):
     result = health_summary(path)
     assert result["status"] == "unavailable"
     assert result["active_entries_count"] is None
+
+@pytest.mark.parametrize("plan,done,created", [
+    ("planned_date", "Done_Date", "created_at"),
+    ("planned_date", "DONE_DATE", "CREATED_AT"),
+    ("PLANNED_DATE", "DONE_DATE", "CREATED_AT"),
+    ("Planned_Date", "done_date", "created_at"),
+])
+def test_sqlite_column_case_does_not_reopen_completed_exams(tmp_path, plan, done, created):
+    db = store(tmp_path, f"""
+        CREATE TABLE Examination_Plans({plan} TEXT, {done} TEXT, {created} TEXT);
+        INSERT INTO examination_plans VALUES ('2028-02-20', '2028-02-02', '2028-01-31');
+        CREATE TABLE ENERGY_LOGS(RECORDED_AT TEXT, SPOON_BUDGET INTEGER);
+        INSERT INTO energy_logs VALUES ('2028-01-30', 5);
+        CREATE TABLE Diagnoses(Status TEXT);
+        INSERT INTO diagnoses VALUES ('aktiv');
+    """)
+    result = health_summary(db, today=TODAY)
+    assert result["data_source"] == "measured"
+    assert result["upcoming_exams_30d"] == 0
+    assert result["last_recorded_at"] == "2028-02-02"
+    assert result["active_entries_count"] == 1
+    assert result["spoon_budget"] == 5
+
+
+@pytest.mark.skipif(sqlite3.sqlite_version_info < (3, 31, 0), reason="no generated columns")
+def test_generated_completion_date_is_not_treated_as_an_absent_column(tmp_path):
+    db = store(tmp_path, """
+        CREATE TABLE examination_plans(planned_date TEXT, created_at TEXT,
+            done_date TEXT GENERATED ALWAYS AS (created_at) VIRTUAL);
+        INSERT INTO examination_plans VALUES ('2028-02-20', '2028-01-31');
+    """)
+    assert health_summary(db, today=TODAY)["data_source"] == "unavailable"

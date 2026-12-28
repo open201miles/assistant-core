@@ -123,12 +123,18 @@ def _project(item: dict, index: int, strict: bool, default_deadline: str | None,
     }
 
 
+def normalize_horizon(value: str) -> str:
+    """Return the common time filter used for the list and its report heading."""
+    horizon = _text(value).lower()
+    _require(horizon in ("all", *_HORIZONS))
+    return horizon
+
+
 def agenda_overview(document: dict, horizon: str = "all", *, today: date | None = None) -> dict:
     """Read agent-agenda.v1 or a legacy unversioned items object. No activation or fallback to personal goals."""
     try:
         _require(isinstance(document, dict) and (today is None or type(today) is date))
-        horizon = _text(horizon).lower()
-        _require(horizon in ("all", *_HORIZONS))
+        horizon = normalize_horizon(horizon)
         _require(document.get("source", "agenda_json") == "agenda_json" and document.get("available", True) is True)
         strict = "schema" in document
         if strict:

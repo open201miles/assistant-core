@@ -70,3 +70,11 @@ def test_pdf_wraps_and_keeps_all_items():
     assert result.count(b"/Type /Page ") >= 5
     assert result.count(b"W" * 20) > 400
     assert b"X0009" in result
+
+@pytest.mark.parametrize("fmt", ["html", "md", "txt", "pdf"])
+@pytest.mark.parametrize("horizon", ["SHORT", " short ", "Mid", "LONG", "ALL"])
+def test_exports_use_the_same_normalized_filter_as_the_list(fmt, horizon):
+    from assistant_core.agenda_report import agenda_report
+    normalized = horizon.strip().lower()
+    assert agenda_overview(sample(), horizon, today=TODAY) == agenda_overview(sample(), normalized, today=TODAY)
+    assert agenda_report(sample(), fmt, horizon, today=TODAY) == agenda_report(sample(), fmt, normalized, today=TODAY)

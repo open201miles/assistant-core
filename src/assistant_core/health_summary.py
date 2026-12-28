@@ -69,10 +69,18 @@ def _measure(db: sqlite3.Connection, today: date) -> dict:
             continue
         if row[0] != "table" or not row[1].upper().startswith("CREATE TABLE "):
             raise ValueError
-        columns = {r[1]: r[2].upper() for r in db.execute(f"PRAGMA table_info({table})")}
+        # SQLite compares these ASCII identifiers without regard to case. table_info
+        # omits generated columns, which could hide a completion date and reopen an exam.
+        optional = {"done_date", "created_at"} if table == "examination_plans" else set()
+        columns = {}
+        for field in db.execute(f"PRAGMA table_xinfo({table})"):
+            key = field[1].lower() if field[1].isascii() else field[1]
+            if key in required or key in optional:
+                if field[6] != 0:
+                    raise ValueError
+                columns[key] = field[2].upper()
         if not required <= columns.keys():
             raise ValueError
-        optional = {"done_date", "created_at"} if table == "examination_plans" else set()
         for key in required | (optional & columns.keys()):
             kind = columns[key]
             if key == "spoon_budget":
