@@ -1,6 +1,7 @@
 """The offline calendar keeps the same appointment in the API and in exported files."""
 from __future__ import annotations
 
+import json
 import sqlite3
 from contextlib import closing
 from datetime import date
@@ -86,6 +87,77 @@ def test_linked_mirrors_change_together_but_not_independent_copies(life):
         lines = life.report("day", DAY, "ics").decode().splitlines()
         assert lines.count("BEGIN:VEVENT") == 5
         assert lines.count("X-KALENDER-STATUS:DONE") == (3 if result == "done" else 0)
+
+
+@pytest.mark.parametrize(("cmd", "extra", "initial"), [
+    ("done", [], "planned"), ("undone", [], "done"), ("reopen", [], "done"),
+    ("status", ["cancelled"], "planned"),
+])
+def test_packaged_status_preview_never_changes_the_calendar(life, capsys, cmd, extra, initial):
+    root = life.add_event("Trip", DAY.isoformat(), status=initial)
+    mirror = life.move_event(root, "mirror", "tickets")
+    before = life.path.read_bytes()
+    assert core.main(["--store", str(life.path), cmd, mirror, *extra, "--dry-run", "--json"]) == 0
+    assert life.path.read_bytes() == before
+    reply = json.loads(capsys.readouterr().out)
+    assert reply["dry_run"] is True and reply["id"] == mirror
+    assert statuses(life) == {root: initial, mirror: initial}
+
+
+@pytest.mark.parametrize("calendar", ["user", "tickets"])
+@pytest.mark.parametrize(("source", "expected"), [
+    ("CANCELLED\r\nX-KALENDER-STATUS:DONE", "cancelled"),
+    ("CONFIRMED\r\nX-KALENDER-STATUS:DONE", "done"),
+    ("TENTATIVE", "tentative"),
+])
+def test_packaged_ics_status_survives_mirror_sync(life, calendar, source, expected):
+    root = life.add_event("Visit", DAY.isoformat())
+    mirror = life.move_event(root, "mirror", "tickets")
+    other = life.move_event(mirror, "mirror", "finanzen")
+    copy = life.move_event(root, "clone", "gesundheit")
+    target = mirror if calendar == "tickets" else root
+    text = core.export_ics(life.path, target).replace("STATUS:CONFIRMED", "STATUS:" + source)
+    result = core.import_ics(life.path, text, calendar_id=calendar, raw_text=True)
+    assert result["updated"] == 1 and result["event_ids"] == [target]
+    wanted = {root: expected, mirror: expected, other: expected, copy: "planned"}
+    assert statuses(life) == wanted
+    assert core.import_ics(life.path, text, calendar_id=calendar, raw_text=True)["unchanged"] == 1
+    core.sync_mirrors(life.path)
+    assert statuses(Life(life.path)) == wanted
+    events = core.parse_ics_events(life.report("day", DAY, "ics").decode())
+    assert sorted(event["status"] for event in events) == sorted(wanted.values())
+
+
+@pytest.mark.parametrize("conflict", [False, True])
+def test_original_cancellation_after_legacy_mirror_of_mirror(life, conflict):
+    text = ("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:feed-42\r\n"
+            "DTSTART:20270310T100000\r\nSUMMARY:Visit\r\nSTATUS:CONFIRMED\r\n"
+            "END:VEVENT\r\nEND:VCALENDAR\r\n")
+    root, = core.import_ics(life.path, text, calendar_id="user", raw_text=True)["event_ids"]
+    first = life.move_event(root, "mirror", "tickets")
+    second = life.move_event(first, "mirror", "finanzen")
+    copy = life.move_event(root, "clone", "gesundheit")
+    # 0.3.2 could pass the first mirror's UID to the second one.
+    with closing(sqlite3.connect(life.path)) as conn, conn:
+        conn.execute("UPDATE events SET external_id = (SELECT ics_uid FROM events WHERE id = ?) "
+                     "WHERE id IN (?, ?)", (first, first, second))
+    cancel = text.replace("STATUS:CONFIRMED", "STATUS:CANCELLED")
+
+    def apply():
+        return core.import_ics(life.path, cancel, calendar_id="finanzen", raw_text=True)
+
+    if conflict:
+        core.add_event(life.path, "Separate", DAY.isoformat(), calendar_id="finanzen", external_id="feed-42")
+        before = core.list_events(life.path)
+        with pytest.raises(ValueError):
+            apply()
+        assert core.list_events(life.path) == before
+    else:
+        result = apply()
+        assert (result["event_ids"], result["updated"], result["imported"]) == ([second], 1, 0)
+        assert apply()["unchanged"] == 1
+        core.sync_mirrors(life.path)
+        assert statuses(Life(life.path)) == {root: "cancelled", first: "cancelled", second: "cancelled", copy: "planned"}
 
 
 def test_partial_mirror_write_rolls_back(life):
