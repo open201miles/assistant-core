@@ -22,10 +22,10 @@ class PdfTextUnavailable(ValueError):
 
 
 def _pdf(heading: str, rows: list[tuple[str, str]]) -> bytes:
-    from .kalender.kalender_core import _WINANSI_EXTRA, _assemble_pdf_document, _pdf_encode_str
+    from .kalender.kalender_core import _assemble_pdf_document, _pdf_encode_str, _pdf_missing_characters
 
     def literal(text):
-        if not all(32 <= ord(ch) < 127 or 160 <= ord(ch) <= 255 or ch in _WINANSI_EXTRA for ch in text):
+        if _pdf_missing_characters([text]):
             raise PdfTextUnavailable("use a Unicode export")
         return _pdf_encode_str(text)
 
