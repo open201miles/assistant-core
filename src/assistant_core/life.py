@@ -7,7 +7,7 @@ import sqlite3
 from calendar import monthrange
 from collections.abc import Iterable, Mapping
 from contextlib import closing
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -141,6 +141,37 @@ class Life:
             raise ValueError("unknown action")
         result = moves[action](self.path, event_id, calendar_id)
         return str(result["id"])
+
+    def set_event_status(self, event_id: str, status: str) -> str:
+        """Acknowledge the host's 'open' command and store it as the calendar's 'planned' state."""
+        state = "planned" if status == "open" else status
+        if state not in core.VALID_EVENT_STATUSES:
+            raise ValueError("invalid event status")
+
+        # The core's file opener also initializes calendars. This command can only
+        # update an existing appointment, even if the file disappears during a rotation.
+        try:
+            connection = sqlite3.connect(self.path.absolute().as_uri() + "?mode=rw", uri=True)
+        except sqlite3.OperationalError as exc:
+            try:
+                self.path.stat()
+            except FileNotFoundError:
+                raise KeyError(event_id) from exc
+            raise
+        with closing(connection) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'events'").fetchone() is None:
+                raise KeyError(event_id)
+            row = db.execute("SELECT link_mode, source_event_id FROM events WHERE id = ?", (event_id,)).fetchone()
+            if row is None:
+                raise KeyError(event_id)
+            root = row[1] if row[0] == "mirror" and row[1] else event_id
+            db.execute(
+                """UPDATE events SET status = ?, updated_at = ?
+                   WHERE id = ? OR (link_mode = 'mirror' AND source_event_id = ?)""",
+                (state, datetime.now(timezone.utc).isoformat(), root, root),
+            )
+        return status
 
     def delete_event(self, event_id: str) -> None:
         if not core.delete_event(self.path, event_id):
