@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Calendar core 0.3.4: `render_report` and the calendar command name characters the built-in PDF font cannot show
+  (in `warnings`) and point to the HTML report. `Life.report()` still returns only the file, with `?` for such
+  characters. Western European characters and decomposed umlauts appear correctly.
+
 - Preserve appointment status in calendar files and reports with the public calendar core 0.3.3.
 - Preview status changes without writing and keep linked appointments in sync when importing updates from older calendars.
   Update the source and its mirrors together when completing or reopening an appointment.

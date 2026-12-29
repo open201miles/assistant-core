@@ -63,6 +63,14 @@ def test_unicode_is_never_silently_discarded_by_pdf():
         assert "例の計画" in agenda_report(data, fmt).decode()
 
 
+def test_pdf_accepts_all_characters_of_its_font():
+    from assistant_core.agenda_report import PdfTextUnavailable, agenda_report
+    pdf = agenda_report({"items": [{"title": "u\u0308ben Žatec Šumava Œuvre"}]}, "pdf")
+    assert rb"\374ben \216atec \212umava \214uvre" in pdf
+    with pytest.raises(PdfTextUnavailable):
+        agenda_report({"items": [{"title": "Łódź"}]}, "pdf")
+
+
 def test_pdf_wraps_and_keeps_all_items():
     from assistant_core.agenda_report import agenda_report
     doc = {"items": [{"title": "W" * 1994 + f"X{i:04d}"} for i in range(10)]}
