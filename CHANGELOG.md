@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Preserve appointment status in calendar files and reports with the public calendar core 0.3.2.
+  Update the source and its mirrors together when completing or reopening an appointment.
+
 - Project a selected agenda into a filtered list and matching text, Markdown, HTML and PDF reports.
 - Read U4A counts, energy and date from an explicitly selected local snapshot without returning private fields.
 
