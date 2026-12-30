@@ -205,6 +205,12 @@ class Life:
 
     def report(self, view: str, day: date, fmt: str, calendars: str = "all") -> bytes:
         """The period as html, pdf, md, txt or ics, due routines included."""
+        return self.report_with_warnings(view, day, fmt, calendars)[0]
+
+    def report_with_warnings(
+        self, view: str, day: date, fmt: str, calendars: str = "all"
+    ) -> tuple[bytes, list[str]]:
+        """Return the file and its display warnings from the same calendar snapshot."""
         if not fmt:
             cfg = core.load_kalender_config()["config"]
             fmt = (cfg.get("output") or {}).get("default_format") or "html"
@@ -231,7 +237,8 @@ class Life:
                 core.add_event(copy, event["title"], event["date"], location=event["location"],
                                calendar_id=ROUTINE_CALENDAR, ics_uid=uid)
             result = core.render_report(copy, fmt=fmt, calendar=calendars, **_window(view, day))
-        return result["pdf_bytes"] if fmt == "pdf" else result["content"].encode()
+        data = result["pdf_bytes"] if fmt == "pdf" else result["content"].encode()
+        return data, result["warnings"]
 
     # Routines ---------------------------------------------------------------------------------------------------
     def routines(self, today: date) -> list[dict[str, Any]]:
