@@ -87,6 +87,50 @@ def test_reports_include_routines_and_leave_the_store_alone(life, kind, start):
         assert db.execute("SELECT count(*) FROM events").fetchone() == (1,)
 
 
+def test_report_with_warnings_uses_one_snapshot_and_keeps_bytes_api(life, monkeypatch):
+    from assistant_core.life import core
+
+    life.add_event("Büro Ж 会议 Ж", DAY.isoformat())
+    before = life.path.read_bytes()
+    calls = []
+    render = core.render_report
+
+    def capture(*args, **kwargs):
+        result = render(*args, **kwargs)
+        calls.append(result)
+        return result
+
+    monkeypatch.setattr(core, "render_report", capture)
+    data, warnings = life.report_with_warnings("day", DAY, " PDF ")
+    assert len(calls) == 1
+    assert data == calls[0]["pdf_bytes"] and data.startswith(b"%PDF")
+    assert warnings == calls[0]["warnings"] and len(warnings) == 1
+    assert "Ж 会 议" in warnings[0] and "html" in warnings[0].lower()
+    assert life.path.read_bytes() == before
+    html, notes = life.report_with_warnings("day", DAY, "html")
+    assert notes == [] and "Büro Ж 会议 Ж" in html.decode()
+    assert isinstance(life.report("day", DAY, "pdf"), bytes)
+    assert life.path.read_bytes() == before
+
+
+def test_report_warnings_follow_calendar_and_do_not_create_the_live_file(life):
+    data, notes = life.report_with_warnings("day", DAY, "pdf")
+    assert data.startswith(b"%PDF") and notes == [] and not life.path.exists()
+    life.add_event("Rückruf", DAY.isoformat(), calendar_id="user")
+    life.add_event("Treffen", DAY.isoformat(), calendar_id="gesundheit", location="東京")
+    assert life.report_with_warnings("day", DAY, "pdf", "user")[1] == []
+    assert "東 京" in life.report_with_warnings("day", DAY, "pdf", "gesundheit")[1][0]
+
+
+@pytest.mark.parametrize("kind", ["html", "pdf", "md", "txt", "ics"])
+def test_plain_report_with_warnings_preserves_all_formats(life, kind):
+    life.add_event("München", DAY.isoformat())
+    data, warnings = life.report_with_warnings("day", DAY, kind)
+    assert isinstance(data, bytes) and data and warnings == []
+    if kind not in ("ics", "pdf"):  # Separate renderings may carry a timestamp.
+        assert data == life.report("day", DAY, kind)
+
+
 def test_a_routines_table_from_mile200_is_kept(tmp_path):
     with closing(sqlite3.connect(tmp_path / "old.db")) as db:
         db.execute("CREATE TABLE routines (id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT, category TEXT,"
